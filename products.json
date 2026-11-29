@@ -4,14 +4,31 @@
   "products": [
     {
       "id": "product_001",
-      "name": "Polo Ralph Lauren mellény",
+      "name": "Polo Ralph Lauren mellény – sötétkék",
       "category": "Mellények",
-      "price": 26800,
-      "description": "Letisztult, prémium megjelenésű darab.",
-      "image": "",
+      "price": 21000,
+      "sizes": [
+        "S",
+        "M"
+      ],
+      "colors": [
+        "Sötétkék"
+      ],
+      "image": "1-sotetkek-elol.webp",
+      "images": [
+        "1-sotetkek-elol.webp",
+        "1-sotetkek-45.webp",
+        "1-sotetkek-hatul.webp"
+      ],
+      "colorImages": {
+        "Sötétkék": [
+          "1-sotetkek-elol.webp",
+          "1-sotetkek-45.webp",
+          "1-sotetkek-hatul.webp"
+        ]
+      },
       "available": true,
-      "sizes": ["S"],
-      "colors": ["Fekete"]
+      "description": "Polo Ralph Lauren mellény – sötétkék."
     },
     {
       "id": "product_002",
@@ -21,8 +38,12 @@
       "description": "Fehér póló és fehér nadrág egy szettben.",
       "image": "",
       "available": false,
-      "sizes": ["130cm (125–130cm)"],
-      "colors": ["Fehér"]
+      "sizes": [
+        "130cm (125–130cm)"
+      ],
+      "colors": [
+        "Fehér"
+      ]
     },
     {
       "id": "product_003",
@@ -36,51 +57,70 @@
         "images/zokni-bezs.webp.webp"
       ],
       "colorImages": {
-        "Fekete": ["images/zokni-fekete.webp.webp"],
-        "Bézs": ["images/zokni-bezs.webp.webp"]
-      },
-      "available": true,
-      "sizes": ["Egy méret"],
-      "colors": ["Fekete", "Bézs"]
-    },
-    {
-      "id": "product_004",
-      "name": "Ralph Lauren téli kabát",
-      "category": "Kabátok",
-      "price": 25000,
-      "description": "Új, párnázott téli kabát. Kapucnis kialakítás, cipzáras zsebek, kényelmes viselet.",
-      "image": "images/ChatGPT-kép 2026. nov. 25. 19_21_25.webp",
-      "images": [
-        "images/ChatGPT-kép 2026. nov. 25. 19_21_25.webp",
-        "images/ChatGPT-kép 2026. nov. 25. 19_21_53.webp",
-        "images/ChatGPT-kép 2026. nov. 25. 19_22_05.webp",
-        "images/ChatGPT-kép 2026. nov. 25. 19_22_14.webp",
-        "images/ChatGPT-kép 2026. nov. 25. 19_22_19.webp",
-        "images/ChatGPT-kép 2026. nov. 25. 19_22_09.webp",
-        "images/ChatGPT-kép 2026. nov. 25. 19_22_27.webp",
-        "images/ChatGPT-kép 2026. nov. 25. 19_22_33.webp",
-        "images/ChatGPT-kép 2026. nov. 25. 19_22_23.webp"
-      ],
-      "colorImages": {
-        "Kék": [
-          "images/ChatGPT-kép 2026. nov. 25. 19_21_25.webp",
-          "images/ChatGPT-kép 2026. nov. 25. 19_21_53.webp",
-          "images/ChatGPT-kép 2026. nov. 25. 19_22_05.webp"
-        ],
         "Fekete": [
-          "images/ChatGPT-kép 2026. nov. 25. 19_22_14.webp",
-          "images/ChatGPT-kép 2026. nov. 25. 19_22_19.webp",
-          "images/ChatGPT-kép 2026. nov. 25. 19_22_09.webp"
+          "images/zokni-fekete.webp.webp"
         ],
-        "Fehér": [
-          "images/ChatGPT-kép 2026. nov. 25. 19_22_27.webp",
-          "images/ChatGPT-kép 2026. nov. 25. 19_22_33.webp",
-          "images/ChatGPT-kép 2026. nov. 25. 19_22_23.webp"
+        "Bézs": [
+          "images/zokni-bezs.webp.webp"
         ]
       },
       "available": true,
-      "sizes": ["S", "M", "L", "XL", "XXL"],
-      "colors": ["Kék", "Fekete", "Fehér"]
+      "sizes": [
+        "Egy méret"
+      ],
+      "colors": [
+        "Fekete",
+        "Bézs"
+      ]
+    },
+    {
+      "id": "product_004",
+      "name": "Ralph Lauren télikabát",
+      "category": "Kabátok",
+      "price": 27000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Kék",
+        "Fekete",
+        "Szürke"
+      ],
+      "image": "4-kek-elol.webp",
+      "images": [
+        "4-kek-elol.webp",
+        "4-kek-45.webp",
+        "4-kek-hatul.webp",
+        "4-fekete-elol.webp",
+        "4-fekete-45.webp",
+        "4-fekete-hatul.webp",
+        "4-szurke-elol.webp",
+        "4-szurke-45.webp",
+        "4-szurke-hatul.webp"
+      ],
+      "colorImages": {
+        "Kék": [
+          "4-kek-elol.webp",
+          "4-kek-45.webp",
+          "4-kek-hatul.webp"
+        ],
+        "Fekete": [
+          "4-fekete-elol.webp",
+          "4-fekete-45.webp",
+          "4-fekete-hatul.webp"
+        ],
+        "Szürke": [
+          "4-szurke-elol.webp",
+          "4-szurke-45.webp",
+          "4-szurke-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Ralph Lauren télikabát."
     },
     {
       "id": "product_005",
@@ -89,8 +129,17 @@
       "price": 15999,
       "description": "Csavart kötésmintás pulóver állógallérral, rövid cipzárral és hímzett mellkasi logóval.",
       "available": true,
-      "sizes": ["S", "M", "L"],
-      "colors": ["Fekete", "Sötétkék", "Szürke", "Fehér"],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "colors": [
+        "Fekete",
+        "Sötétkék",
+        "Szürke",
+        "Fehér"
+      ],
       "image": "images/fekete-elol.webp",
       "images": [
         "images/fekete-elol.webp",
@@ -128,6 +177,455 @@
           "images/feher-hatul.webp"
         ]
       }
+    },
+    {
+      "id": "product_006",
+      "name": "Polo Ralph Lauren mellény – halványszürke",
+      "category": "Mellények",
+      "price": 21000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Halványszürke"
+      ],
+      "image": "6-halvanyszurke-elol.webp",
+      "images": [
+        "6-halvanyszurke-elol.webp",
+        "6-halvanyszurke-45.webp",
+        "6-halvanyszurke-hatul.webp"
+      ],
+      "colorImages": {
+        "Halványszürke": [
+          "6-halvanyszurke-elol.webp",
+          "6-halvanyszurke-45.webp",
+          "6-halvanyszurke-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Polo Ralph Lauren mellény – halványszürke."
+    },
+    {
+      "id": "product_007",
+      "name": "Moncler kabát – fekete",
+      "category": "Kabátok",
+      "price": 29999,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Fekete"
+      ],
+      "image": "7-fekete-elol.webp",
+      "images": [
+        "7-fekete-elol.webp",
+        "7-fekete-45.webp",
+        "7-fekete-hatul.webp"
+      ],
+      "colorImages": {
+        "Fekete": [
+          "7-fekete-elol.webp",
+          "7-fekete-45.webp",
+          "7-fekete-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Moncler kabát – fekete."
+    },
+    {
+      "id": "product_008",
+      "name": "Moncler kabát – fehér",
+      "category": "Kabátok",
+      "price": 29999,
+      "sizes": [
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Fehér"
+      ],
+      "image": "8-feher-elol.webp",
+      "images": [
+        "8-feher-elol.webp",
+        "8-feher-45.webp",
+        "8-feher-hatul.webp"
+      ],
+      "colorImages": {
+        "Fehér": [
+          "8-feher-elol.webp",
+          "8-feher-45.webp",
+          "8-feher-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Moncler kabát – fehér."
+    },
+    {
+      "id": "product_009",
+      "name": "Moncler mellény – fekete",
+      "category": "Mellények",
+      "price": 19999,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Fekete"
+      ],
+      "image": "9-fekete-elol.webp",
+      "images": [
+        "9-fekete-elol.webp",
+        "9-fekete-45.webp",
+        "9-fekete-hatul.webp"
+      ],
+      "colorImages": {
+        "Fekete": [
+          "9-fekete-elol.webp",
+          "9-fekete-45.webp",
+          "9-fekete-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Moncler mellény – fekete."
+    },
+    {
+      "id": "product_010",
+      "name": "Moncler mellény – fehér",
+      "category": "Mellények",
+      "price": 19999,
+      "sizes": [
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Fehér"
+      ],
+      "image": "10-feher-elol.webp",
+      "images": [
+        "10-feher-elol.webp",
+        "10-feher-45.webp",
+        "10-feher-hatul.webp"
+      ],
+      "colorImages": {
+        "Fehér": [
+          "10-feher-elol.webp",
+          "10-feher-45.webp",
+          "10-feher-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Moncler mellény – fehér."
+    },
+    {
+      "id": "product_011",
+      "name": "Ralph Lauren fényes pufikabát",
+      "category": "Kabátok",
+      "price": 42500,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Fekete",
+        "Sötétkék"
+      ],
+      "image": "11-fekete-elol.webp",
+      "images": [
+        "11-fekete-elol.webp",
+        "11-fekete-45.webp",
+        "11-fekete-hatul.webp",
+        "11-sotetkek-elol.webp",
+        "11-sotetkek-45.webp",
+        "11-sotetkek-hatul.webp"
+      ],
+      "colorImages": {
+        "Fekete": [
+          "11-fekete-elol.webp",
+          "11-fekete-45.webp",
+          "11-fekete-hatul.webp"
+        ],
+        "Sötétkék": [
+          "11-sotetkek-elol.webp",
+          "11-sotetkek-45.webp",
+          "11-sotetkek-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Ralph Lauren fényes pufikabát."
+    },
+    {
+      "id": "product_012",
+      "name": "Nike Tech Fleece szett",
+      "category": "Szettek",
+      "price": 40000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Piros/piros",
+        "Fehér/fehér",
+        "Fekete/fekete",
+        "Bézs/fehér",
+        "Fekete/szürke"
+      ],
+      "image": "12-piros-piros-elol.webp",
+      "images": [
+        "12-piros-piros-elol.webp",
+        "12-piros-piros-45.webp",
+        "12-piros-piros-hatul.webp",
+        "12-feher-feher-elol.webp",
+        "12-feher-feher-45.webp",
+        "12-feher-feher-hatul.webp",
+        "12-fekete-fekete-elol.webp",
+        "12-fekete-fekete-45.webp",
+        "12-fekete-fekete-hatul.webp",
+        "12-bezs-feher-elol.webp",
+        "12-bezs-feher-45.webp",
+        "12-bezs-feher-hatul.webp",
+        "12-fekete-szurke-elol.webp",
+        "12-fekete-szurke-45.webp",
+        "12-fekete-szurke-hatul.webp"
+      ],
+      "colorImages": {
+        "Piros/piros": [
+          "12-piros-piros-elol.webp",
+          "12-piros-piros-45.webp",
+          "12-piros-piros-hatul.webp"
+        ],
+        "Fehér/fehér": [
+          "12-feher-feher-elol.webp",
+          "12-feher-feher-45.webp",
+          "12-feher-feher-hatul.webp"
+        ],
+        "Fekete/fekete": [
+          "12-fekete-fekete-elol.webp",
+          "12-fekete-fekete-45.webp",
+          "12-fekete-fekete-hatul.webp"
+        ],
+        "Bézs/fehér": [
+          "12-bezs-feher-elol.webp",
+          "12-bezs-feher-45.webp",
+          "12-bezs-feher-hatul.webp"
+        ],
+        "Fekete/szürke": [
+          "12-fekete-szurke-elol.webp",
+          "12-fekete-szurke-45.webp",
+          "12-fekete-szurke-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Cipzáras kapucnis felső és nadrág. A választható méretek EU-méretek."
+    },
+    {
+      "id": "product_013",
+      "name": "Stüssy pufikabát",
+      "category": "Kabátok",
+      "price": 42000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Fekete",
+        "Rózsaszín",
+        "Fehér"
+      ],
+      "image": "13-fekete-elol.webp",
+      "images": [
+        "13-fekete-elol.webp",
+        "13-fekete-45.webp",
+        "13-fekete-hatul.webp",
+        "13-rozsaszin-elol.webp",
+        "13-rozsaszin-45.webp",
+        "13-rozsaszin-hatul.webp",
+        "13-feher-elol.webp",
+        "13-feher-45.webp",
+        "13-feher-hatul.webp"
+      ],
+      "colorImages": {
+        "Fekete": [
+          "13-fekete-elol.webp",
+          "13-fekete-45.webp",
+          "13-fekete-hatul.webp"
+        ],
+        "Rózsaszín": [
+          "13-rozsaszin-elol.webp",
+          "13-rozsaszin-45.webp",
+          "13-rozsaszin-hatul.webp"
+        ],
+        "Fehér": [
+          "13-feher-elol.webp",
+          "13-feher-45.webp",
+          "13-feher-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Stüssy pufikabát."
+    },
+    {
+      "id": "product_014",
+      "name": "Pókhálómintás Moncler kabát",
+      "category": "Kabátok",
+      "price": 27000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [
+        "Fényes fekete",
+        "Matt fekete",
+        "Sötétkék",
+        "Törtfehér"
+      ],
+      "image": "14-fenyes-fekete-elol.webp",
+      "images": [
+        "14-fenyes-fekete-elol.webp",
+        "14-fenyes-fekete-45.webp",
+        "14-fenyes-fekete-hatul.webp",
+        "14-matt-fekete-elol.webp",
+        "14-matt-fekete-45.webp",
+        "14-matt-fekete-hatul.webp",
+        "14-sotetkek-elol.webp",
+        "14-sotetkek-45.webp",
+        "14-sotetkek-hatul.webp",
+        "14-tortfeher-elol.webp",
+        "14-tortfeher-45.webp",
+        "14-tortfeher-hatul.webp"
+      ],
+      "colorImages": {
+        "Fényes fekete": [
+          "14-fenyes-fekete-elol.webp",
+          "14-fenyes-fekete-45.webp",
+          "14-fenyes-fekete-hatul.webp"
+        ],
+        "Matt fekete": [
+          "14-matt-fekete-elol.webp",
+          "14-matt-fekete-45.webp",
+          "14-matt-fekete-hatul.webp"
+        ],
+        "Sötétkék": [
+          "14-sotetkek-elol.webp",
+          "14-sotetkek-45.webp",
+          "14-sotetkek-hatul.webp"
+        ],
+        "Törtfehér": [
+          "14-tortfeher-elol.webp",
+          "14-tortfeher-45.webp",
+          "14-tortfeher-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Pókhálómintás Moncler kabát."
+    },
+    {
+      "id": "product_015",
+      "name": "Ralph Lauren bőrkabát",
+      "category": "Kabátok",
+      "price": 40000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Fekete",
+        "Barna"
+      ],
+      "image": "15-fekete-elol.webp",
+      "images": [
+        "15-fekete-elol.webp",
+        "15-fekete-45.webp",
+        "15-fekete-hatul.webp",
+        "15-barna-elol.webp",
+        "15-barna-45.webp",
+        "15-barna-hatul.webp"
+      ],
+      "colorImages": {
+        "Fekete": [
+          "15-fekete-elol.webp",
+          "15-fekete-45.webp",
+          "15-fekete-hatul.webp"
+        ],
+        "Barna": [
+          "15-barna-elol.webp",
+          "15-barna-45.webp",
+          "15-barna-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Ralph Lauren bőrkabát."
+    },
+    {
+      "id": "product_016",
+      "name": "Ralph Lauren melegítőszett",
+      "category": "Szettek",
+      "price": 38500,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "Fehér",
+        "Fekete",
+        "Világosszürke"
+      ],
+      "image": "16-feher-elol.webp",
+      "images": [
+        "16-feher-elol.webp",
+        "16-feher-45.webp",
+        "16-feher-hatul.webp",
+        "16-fekete-elol.webp",
+        "16-fekete-45.webp",
+        "16-fekete-hatul.webp",
+        "16-vilagosszurke-elol.webp",
+        "16-vilagosszurke-45.webp",
+        "16-vilagosszurke-hatul.webp"
+      ],
+      "colorImages": {
+        "Fehér": [
+          "16-feher-elol.webp",
+          "16-feher-45.webp",
+          "16-feher-hatul.webp"
+        ],
+        "Fekete": [
+          "16-fekete-elol.webp",
+          "16-fekete-45.webp",
+          "16-fekete-hatul.webp"
+        ],
+        "Világosszürke": [
+          "16-vilagosszurke-elol.webp",
+          "16-vilagosszurke-45.webp",
+          "16-vilagosszurke-hatul.webp"
+        ]
+      },
+      "available": true,
+      "description": "Ralph Lauren melegítőszett."
     }
   ]
 }
