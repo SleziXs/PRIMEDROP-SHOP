@@ -561,6 +561,8 @@ function getImages(product, color) {
     return [...new Set(colorImages.filter(Boolean))];
   }
 
+  if (product.commonImages?.length) return product.commonImages;
+
   if (Array.isArray(product.images) && product.images.length) {
     return [...new Set([
       product.image,
@@ -577,7 +579,7 @@ async function loadProducts() {
 
   try {
 
-    const response = await fetch('./products.json', {
+    const response = await fetch(API_BASE + '/api/catalog', {
       cache:'no-store'
     });
 
@@ -628,16 +630,19 @@ async function loadProducts() {
 
       const card = document.getElementById('card-' + productId);
 
-      card?.scrollIntoView({
-        block:'center'
-      });
+      if (card) {
+        card.scrollIntoView({block:'center'});
+        const product = catalog.find(item => item.id === productId);
+        const trigger = card.querySelector('[data-gallery]');
+        if (product && trigger) openGallery(product, card, trigger);
+      }
 
     }
 
   } catch {
 
     $('products').innerHTML =
-      '<div class="empty">Nem sikerült betölteni a termékeket. Ellenőrizd a products.json fájlt.</div>';
+      '<div class="empty">Nem sikerült betölteni a termékeket. Próbáld újra az oldal frissítésével.</div>';
 
   }
 
