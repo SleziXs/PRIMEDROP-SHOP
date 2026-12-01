@@ -735,6 +735,7 @@ function renderProducts() {
 
     if (!p) return;
 
+    syncCard(p, card);
     button.onclick = () => openGallery(p, card, button);
 
     const heading = card.querySelector('h3');
@@ -749,6 +750,7 @@ function renderProducts() {
 
       colorSelect.onchange = () => {
 
+        syncCard(p, card);
         updateCardPhoto(p, card);
 
       };
@@ -764,6 +766,34 @@ function renderProducts() {
 
   });
 
+}
+
+function sizesFor(product, color) {
+  return product.colorSizes?.[color] ?? product.sizes ?? [];
+}
+
+function syncSizes(product, color, select, button, preferred) {
+  if (!select) return;
+  const sizes = sizesFor(product, color);
+  const soldOut = !!product.sizes?.length && !sizes.length;
+  select.replaceChildren(...sizes.map(s => new Option(s, s)));
+  if (soldOut) select.add(new Option('Elfogyott', ''));
+  if (sizes.includes(preferred)) select.value = preferred;
+  select.disabled = soldOut;
+  button.disabled = soldOut;
+  button.textContent = soldOut ? 'Elfogyott' : button.dataset.originalText;
+}
+
+function syncCard(product, card) {
+  const select = card.querySelector('.size'), button = card.querySelector('[data-add]');
+  button.dataset.originalText ??= button.textContent;
+  syncSizes(product, card.querySelector('.color')?.value || '', select, button, select?.value);
+}
+
+function syncGallery(preferred) {
+  const button = $('galleryAdd');
+  button.dataset.originalText ??= button.textContent;
+  syncSizes(currentProduct, $('galleryColor').value, $('gallerySize'), button, preferred);
 }
 
 function updateCardPhoto(product, card) {
@@ -816,6 +846,7 @@ function openGallery(product, card, trigger) {
   $('galleryColor').value =
     card.querySelector('.color')?.value || colors[0];
 
+  syncGallery(card.querySelector('.size')?.value);
   previousOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
 
@@ -957,6 +988,8 @@ $('galleryColor').onchange = () => {
 
     cardColor.value = $('galleryColor').value;
 
+    syncCard(currentProduct, gallerySourceCard);
+    syncGallery(gallerySourceCard.querySelector('.size')?.value);
     updateCardPhoto(currentProduct, gallerySourceCard);
 
   }
@@ -1074,6 +1107,9 @@ function add(id, card) {
 
 function addItem(id, size, color) {
 
+  const product = catalog.find(p => p.id === id);
+  if (!product || (product.colors?.length && !product.colors.includes(color)) ||
+      (product.sizes?.length && !sizesFor(product, color).includes(size))) return;
   const key = [id,size,color].join('|');
 
   const found = cart.find(item => item.key === key);
