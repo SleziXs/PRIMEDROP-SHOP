@@ -310,7 +310,7 @@ form{display:grid;gap:11px;margin-top:14px}
   .options{flex-wrap:wrap}
   .add{flex:1}
 }
-</style>
+.order-record{border-bottom:1px solid var(--line);padding:12px 0}.order-record h3{margin:0 0 4px}#orderHistory{margin-bottom:16px;overflow-wrap:anywhere}#myOrders{cursor:pointer}</style>
 </head>
 
 <body>
@@ -318,7 +318,7 @@ form{display:grid;gap:11px;margin-top:14px}
 <main class="wrap">
   <header class="top">
     <div class="brand">PRIME <span>DROP</span></div>
-    <div class="pill">STREETWEAR SHOP</div>
+    <button type="button" class="pill" id="myOrders">Rendeléseim</button>
   </header>
 
   <section class="hero">
@@ -388,6 +388,11 @@ form{display:grid;gap:11px;margin-top:14px}
 
 <!-- KOSÁR -->
 
+<div class="modal" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
+  <section class="sheet"><div class="sheet-head"><h2 id="ordersTitle">Rendeléseim</h2>
+  <button class="close" id="closeOrders" aria-label="Bezárás">✕</button></div>
+  <div id="orderHistory" aria-live="polite"></div><button class="cat" id="refreshOrders">Frissítés</button></section>
+</div>
 <div class="modal" id="cartModal">
   <section class="sheet">
 
@@ -1251,6 +1256,42 @@ function hide(id) {
 
 }
 
+const orderLabels = {awaiting_payment:'Utalásra vár', paid:'Fizetve', processing:'Feldolgozás alatt', shipped:'Feladva', closed:'Teljesített'};
+let historyRequest = 0;
+async function loadMyOrders() {
+  const requestId = ++historyRequest;
+  const history = $('orderHistory'), refresh = $('refreshOrders');
+  refresh.disabled = true;
+  if (!tg?.initData) {
+    history.textContent = 'A saját rendeléseidet a Telegramon belül megnyitott webshopban láthatod.';
+    return;
+  }
+  history.textContent = 'Rendelések betöltése…';
+  try {
+    const response = await fetch(API_BASE + '/api/my-orders', {
+      method:'POST', cache:'no-store', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData:tg.initData})
+    });
+    if (!response.ok) throw Error(response.status === 401 ? 'A munkamenet lejárt. Nyisd meg újra a webshopot Telegramból.' : 'A rendeléseket most nem sikerült betölteni. Próbáld meg újra.');
+    const {orders} = await response.json();
+    if (historyRequest !== requestId) return;
+    if (!orders.length) { history.textContent = 'Még nincs leadott rendelésed.'; return; }
+    history.innerHTML = orders.map(order => {
+      const date = new Date(order.created_at.replace(' ', 'T') + 'Z');
+      return '<article class="order-record"><h3>#' + esc(order.id) + ' · ' + esc(orderLabels[order.status] || order.status) +
+        '</h3><small>' + esc(date.toLocaleString('hu-HU')) + '</small><ul>' +
+        order.items.map(i => '<li>' + esc([i.name,i.color,i.size].filter(Boolean).join(' · ')) +
+          ' × ' + esc(i.quantity) + '</li>').join('') + '</ul><b>Végösszeg: ' + money(order.total) + '</b></article>';
+    }).join('');
+  } catch (error) {
+    if (historyRequest === requestId) history.textContent = error.message;
+  } finally { if (historyRequest === requestId) refresh.disabled = false; }
+}
+$('myOrders').onclick = () => { show('ordersModal'); $('closeOrders').focus(); loadMyOrders(); };
+$('refreshOrders').onclick = loadMyOrders;
+function closeMyOrders() { historyRequest++; hide('ordersModal'); $('orderHistory').replaceChildren(); $('myOrders').focus(); }
+$('closeOrders').onclick = closeMyOrders;
+$('ordersModal').onkeydown = event => { if (event.key === 'Escape') closeMyOrders(); };
 $('openCart').onclick = () => {
 
   updateCart();
