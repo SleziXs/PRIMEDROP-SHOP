@@ -293,6 +293,8 @@ form{display:grid;gap:11px;margin-top:14px}
   color:white;
 }
 
+.purchase-info{margin:8px 0;color:#d4dfef;font-size:13px;line-height:1.45}
+.purchase-info strong{color:#fff}
 .gallery-add{
   width:100%;
   padding:15px;
@@ -379,6 +381,7 @@ form{display:grid;gap:11px;margin-top:14px}
       <select id="galleryColor" aria-label="Szín"></select>
     </div>
 
+    <p class="purchase-info"><strong>Ingyenes GLS házhoz szállítás</strong><br>Várható kézbesítés az utalás beérkezésétől számítva 2–3 hét.<br>Fizetés előre, banki átutalással.</p>
     <button class="gallery-add" id="galleryAdd">
       + Kosárba
     </button>
@@ -697,6 +700,7 @@ function renderProducts() {
             ${money(p.price)} <small>/ db</small>
           </div>
 
+          <p class="purchase-info"><strong>Ingyenes GLS házhoz szállítás</strong><br>Várható kézbesítés az utalás beérkezésétől számítva 2–3 hét.<br>Fizetés előre, banki átutalással.</p>
           <div class="options">
 
             ${p.sizes?.length ? `
