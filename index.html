@@ -500,13 +500,8 @@ form{display:grid;gap:11px;margin-top:14px}
 
     <div class="success" id="success">
       <div class="check">✅</div>
-      <h2>Rendelés elküldve!</h2>
-
-      <p>
-        A rendelésedet továbbítottuk.
-        A Telegram-bot üzenetben küldi a visszaigazolást
-        és a fizetési tudnivalókat.
-      </p>
+      <h2>Rendelés mentve</h2>
+      <p id="receiptStatus" role="status"></p>
 
       <button class="submit" id="finish">
         Vissza a boltba
@@ -1420,6 +1415,12 @@ $('orderForm').onsubmit = async event => {
 
     $('checkoutContent').style.display = 'none';
 
+    const receipt = data.buyerNotified === true
+      ? 'A bot elküldte a visszaigazolást. Az utalási gombot a privát beszélgetésben találod.'
+      : data.buyerNotified === false || data.warning
+        ? 'A Telegram-értesítés kézbesítése bizonytalan. Ha az üzenet hiányzik, írj a PRIME DROP ügyfélszolgálatának a rendelésszámoddal.'
+        : 'A visszaigazolást a bot privát beszélgetésében találod. Ha nem érkezik meg, jelezd a PRIME DROP ügyfélszolgálatának.';
+    $('receiptStatus').textContent = 'Rendelésszám: #' + data.orderId + '. ' + receipt;
     $('success').style.display = 'block';
 
     cart = [];
