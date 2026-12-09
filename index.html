@@ -1415,7 +1415,9 @@ $('orderForm').onsubmit = async event => {
 
     $('checkoutContent').style.display = 'none';
 
-    const receipt = data.buyerNotified === true
+    const receipt = data.notificationStatus === 'queued'
+      ? 'A Telegram-visszaigazolás küldésre vár. A bot automatikusan próbálkozik. Az utalási gomb a rendeléstől számított egy óráig használható. Ha nem érkezik meg az üzenet, írj a @BSleziB elérhetőségre a rendelésszámoddal.'
+      : data.buyerNotified === true
       ? 'A bot elküldte a visszaigazolást. Az utalási gombot a privát beszélgetésben találod.'
       : data.buyerNotified === false || data.warning
         ? 'A Telegram-értesítés kézbesítése bizonytalan. Ha az üzenet hiányzik, írj a PRIME DROP ügyfélszolgálatának a rendelésszámoddal.'
