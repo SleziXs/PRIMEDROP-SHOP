@@ -32,7 +32,8 @@ body{
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 
-.wrap{max-width:760px;margin:auto;padding:18px 16px 105px}
+.wrap{max-width:760px;margin:auto;padding:18px 16px calc(105px + env(safe-area-inset-bottom))}
+.catalog-note{width:fit-content;margin:24px auto 0;padding:6px 12px;border:1px solid #35435a;border-radius:8px;color:#b9c5d6;font-size:12px;line-height:1.5;text-align:center}
 .top{display:flex;justify-content:space-between;align-items:center;padding:7px 0 18px}
 .brand{font-weight:1000;letter-spacing:2px;font-size:22px}
 .brand span{color:var(--cyan)}
@@ -343,6 +344,8 @@ form{display:grid;gap:11px;margin-top:14px}
   <section class="products" id="products">
     <div class="empty">Termékek betöltése…</div>
   </section>
+
+  <footer class="catalog-note">Előfordulhat replika termék.</footer>
 </main>
 
 <div class="cartbar">
@@ -1415,14 +1418,16 @@ $('orderForm').onsubmit = async event => {
 
     $('checkoutContent').style.display = 'none';
 
-    const receipt = data.notificationStatus === 'queued'
-      ? 'A Telegram-visszaigazolás küldésre vár. A bot automatikusan próbálkozik. Az utalási gomb a rendeléstől számított egy óráig használható. Ha nem érkezik meg az üzenet, írj a @BSleziB elérhetőségre a rendelésszámoddal.'
-      : data.buyerNotified === true
-      ? 'A bot elküldte a visszaigazolást. Az utalási gombot a privát beszélgetésben találod.'
-      : data.buyerNotified === false || data.warning
-        ? 'A Telegram-értesítés kézbesítése bizonytalan. Ha az üzenet hiányzik, írj a PRIME DROP ügyfélszolgálatának a rendelésszámoddal.'
-        : 'A visszaigazolást a bot privát beszélgetésében találod. Ha nem érkezik meg, jelezd a PRIME DROP ügyfélszolgálatának.';
-    $('receiptStatus').textContent = 'Rendelésszám: #' + data.orderId + '. ' + receipt;
+    const sent = data.buyerNotified === true;
+    const delayed = !sent && data.notificationStatus !== 'queued' && (data.buyerNotified === false || data.warning);
+    const delivery = sent
+      ? 'A bot elküldte a fizetési gombot privát üzenetben a Telegramon.'
+      : delayed
+        ? 'A fizetési gomb kézbesítése késik. Ha nem érkezik meg, írj Telegramon @BSleziB-nek a rendelésszámoddal.'
+        : 'A fizetési gomb várhatóan másfél percen belül megérkezik privát üzenetben a Telegramon.';
+    $('receiptStatus').textContent = 'Rendelésszám: #' + data.orderId + '. ' + delivery
+      + ' Az átutaláshoz koppints az „Utalási adatok megnyitása” gombra. A rendelés leadásától számítva egy óráig használhatod.'
+      + (sent || delayed ? '' : ' Ha az üzenet késik, írj Telegramon @BSleziB-nek a rendelésszámoddal.');
     $('success').style.display = 'block';
 
     cart = [];
