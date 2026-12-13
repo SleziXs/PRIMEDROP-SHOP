@@ -324,6 +324,18 @@ form{display:grid;gap:11px;margin-top:14px}
 #wheelMessage,#wheelLog{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 #wheelModal button{min-height:44px}#wheelModal button:disabled{opacity:.55}
 @media(prefers-reduced-motion:reduce){.wheel-disc{transition:none}}
+.flash-box{display:grid;gap:6px;max-width:320px;padding:10px 0;font-size:13px;line-height:1.3}
+.flash-box strong{color:#ff827a;letter-spacing:.04em;font-size:12px}
+.flash-box del{color:#acb7c8;font-weight:500}
+.flash-box b{color:#50e29a;font-size:clamp(17px,5vw,25px)}
+.flash-clock{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;font-variant-numeric:tabular-nums}
+.flash-clock span{display:grid;background:#202e45;border-radius:6px;text-align:center;padding:6px 0;font:800 15px system-ui}
+.flash-clock small{font-size:9px;color:#cad5e7}
+#flashList label{display:flex;align-items:center;gap:12px;min-height:54px;padding:9px 0;border-bottom:1px solid #31425a;font-size:14px}
+#flashList input{width:21px;height:21px;flex-shrink:0}
+#flashPanel button,#flashPercent{min-height:44px;margin:6px 0}
+#flashPercent{background:#0b1526;color:white;border:1px solid #446080;border-radius:10px;padding:8px;width:80px;font-size:16px}
+#flashPanel small{color:#8ceabe;display:block;margin-top:4px}
 </style>
 </head>
 
@@ -335,6 +347,7 @@ form{display:grid;gap:11px;margin-top:14px}
     <button type="button" class="pill" id="myOrders">Rendeléseim</button>
   </header>
   <button type="button" class="pill wheel-entry" id="wheelMenu">✦ Szerencsekerék</button>
+  <button class="pill wheel-entry" id="flashMenu" hidden>⚡ FLASH admin</button>
 
   <section class="hero">
     <div class="eyebrow">YOUR STYLE. YOUR DROP.</div>
@@ -406,6 +419,16 @@ form{display:grid;gap:11px;margin-top:14px}
 
 <!-- KOSÁR -->
 
+<div class="modal" id="flashPanel" role="dialog" aria-modal="true" aria-labelledby="flashTitle">
+<section class="sheet">
+<div class="sheet-head"><h2 id="flashTitle">⚡ PRIME FLASH</h2><button class="close" data-close="flashPanel">Bezárás</button></div>
+<p>Jelölj ki egy vagy több terméket. Az akció az indítástól 7 napig tart.</p>
+<label>Kedvezmény <input type="number" id="flashPercent" min="1" max="99" inputmode="numeric" value="20"> %</label>
+<div id="flashList"></div>
+<button class="pill" id="flashStart">Indítás 7 napra</button>
+<button class="cat" id="flashStop">Kijelöltek leállítása</button>
+<p role="status" id="flashStatus"></p>
+</section></div>
 <div class="modal" id="wheelModal" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
   <section class="sheet"><div class="sheet-head"><h2 id="wheelTitle">Szerencsekerék</h2><button class="close" id="wheelClose">Bezárás</button></div>
   <p>5 naponta egy ingyenes pörgetés. A kedvezmény 48 órán át, egy rendeléshez használható fel.</p>
@@ -443,6 +466,7 @@ form{display:grid;gap:11px;margin-top:14px}
         <b class="free">INGYENES</b>
       </div>
 
+      <small id="flashNotice" hidden>A FLASH-termékekre külön akciós ár érvényes. A kerékkedvezmény és a kuponminimum csak a többi termékre vonatkozik.</small>
       <small id="wheelMinimumNote" hidden></small>
       <div class="totalrow" id="wheelCartRow" style="display:none"><span>Szerencsekerék</span><b id="wheelAmount"></b></div>
       <div class="totalrow final">
@@ -671,6 +695,100 @@ function getImages(product, color) {
   return product.image ? [product.image] : [];
 }
 
+let offers = {};
+let serverOffset = 0;
+let priceVersion = 0;
+let checkoutPrices = {};
+const flashNow = () => Math.floor((Date.now() + serverOffset) / 1000);
+function salePrice(price, percent) {
+  return Math.max(1, Math.round(price * (100 - percent) / 100));
+}
+function clockMarkup(seconds) {
+  const values = [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+  return values.map((value,i) => '<span>' + String(value).padStart(2,'0') + '<small>' + ['NAP','ÓRA','PERC','MP'][i] + '</small></span>').join('');
+}
+function priceHtml(product) {
+  const offer = offers[product.id];
+  if (!offer) return money(product.price) + ' <small>/ db</small>';
+  return '<div class="flash-box"><strong>⚡ PRIME FLASH · −' + offer.percent + '%</strong><del>' + money(product.basePrice) + '</del><b>' + money(product.price) + '</b><small>Az akció végéig</small><div class="flash-clock" data-end="' + offer.ends + '">' + clockMarkup(Math.max(0,offer.ends-flashNow())) + '</div></div>';
+}
+function applyOffers(next) {
+  offers = next;
+  let cartChanged = false;
+  for (const product of catalog) {
+    const offer = offers[product.id];
+    const price = offer ? salePrice(product.basePrice,offer.percent) : product.basePrice;
+    if (price !== product.price && cart.some(item=>item.id===product.id)) cartChanged = true;
+    product.price = price;
+    const field = $('card-' + product.id)?.querySelector('.price');
+    if (field) field.innerHTML = priceHtml(product);
+  }
+  if (currentProduct) $('galleryPrice').innerHTML = priceHtml(currentProduct);
+  if (cartChanged) {
+    updateCart();
+    if ($('checkoutModal').classList.contains('show') && !$('submitOrder').disabled) {
+      hide('checkoutModal');
+      show('cartModal');
+      alert('Változott a termék ára. Ellenőrizd a frissített kosarat.');
+    }
+  }
+}
+async function refreshFlash(options) {
+  const version = ++priceVersion;
+  const response = await fetch(API_BASE+'/api/flash',options ? {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({initData:tg.initData,...options})
+  } : {cache:'no-store'});
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error || 'Az akciók frissítése sikertelen.');
+  if (version !== priceVersion) return;
+  serverOffset = data.now * 1000 - Date.now();
+  applyOffers(data.offers);
+}
+function tickFlash() {
+  const now = flashNow();
+  if (Object.values(offers).some(o=>o.ends<=now)) {
+    applyOffers(Object.fromEntries(Object.entries(offers).filter(([,o])=>o.ends>now)));
+  }
+  document.querySelectorAll('.flash-clock').forEach(el=>{
+    el.innerHTML = clockMarkup(Math.max(0, Number(el.dataset.end)-now));
+  });
+}
+function listFlash() {
+  $('flashList').innerHTML = catalog.map(p=>{
+    const active = offers[p.id];
+    const info = active ? '−' + active.percent + '% · ' + money(p.price) + ' · vége ' + wheelDate(active.ends) : money(p.basePrice);
+    return '<label><input type="checkbox" value="' + esc(p.id) + '"><span>' + esc(p.name) + '<small>' + info + '</small></span></label>';
+  }).join('');
+}
+$('flashMenu').onclick = async () => {
+  show('flashPanel');
+  $('flashStatus').textContent = '';
+  try { await refreshFlash({}); listFlash(); }
+  catch(error) { $('flashStatus').textContent = error.message; }
+};
+async function saveFlash(stop) {
+  const ids = Array.from(document.querySelectorAll('#flashList input:checked'),el=>el.value);
+  const percent = stop ? 0 : Number($('flashPercent').value);
+  const status = $('flashStatus');
+  if (!ids.length) {status.textContent = 'Jelölj ki legalább egy terméket.'; return;}
+  if (!stop && (!Number.isInteger(percent) || percent<1 || percent>99)) {
+    status.textContent = 'Adj meg 1 és 99 közötti egész százalékot.'; return;
+  }
+  $('flashStart').disabled = $('flashStop').disabled = true;
+  try {
+    await refreshFlash({ids,percent});
+    listFlash();
+    status.textContent = ids.length + (stop ? ' termék akciója leállítva.' : ' termék akciója elindult.');
+  } catch(error) {status.textContent = error.message;}
+  finally { $('flashStart').disabled = $('flashStop').disabled = false; }
+}
+$('flashStart').onclick = () => saveFlash(false);
+$('flashStop').onclick = () => saveFlash(true);
+function eligibleSubtotal() {
+  return cart.reduce((sum,item) => offers[item.id] ? sum : sum + catalog.find(p=>p.id===item.id).price * item.qty,0);
+}
+
 /* TERMÉKEK BETÖLTÉSE */
 
 async function loadProducts() {
@@ -689,6 +807,15 @@ async function loadProducts() {
       product => product.available
     );
 
+    catalog.forEach(p=>{p.basePrice = p.price;});
+    await refreshFlash();
+    setInterval(tickFlash,1000);
+    const syncFlash = () => {
+      if (!document.hidden && !$('flashStart').disabled) refreshFlash().catch(tickFlash);
+    };
+    setInterval(syncFlash,30000);
+    document.addEventListener('visibilitychange',syncFlash);
+    if (tg?.initData) refreshFlash({}).then(()=>{$('flashMenu').hidden=false;}).catch(()=>{});
     const categories = [
       'Mind',
       ...new Set(catalog.map(product => product.category))
@@ -787,7 +914,7 @@ function renderProducts() {
           <div class="desc">${esc(p.description || '')}</div>
 
           <div class="price">
-            ${money(p.price)} <small>/ db</small>
+            ${priceHtml(p)}
           </div>
 
           <p class="purchase-info"><strong>Ingyenes GLS házhoz szállítás</strong><br>Várható kézbesítés az utalás beérkezésétől számítva 2–3 hét.<br>Fizetés előre, banki átutalással.</p>
@@ -923,7 +1050,7 @@ function openGallery(product, card, trigger) {
   $('galleryDescription').textContent =
     product.description || '';
 
-  $('galleryPrice').textContent = money(product.price);
+  $('galleryPrice').innerHTML = priceHtml(product);
 
   const sizes = product.sizes?.length ? product.sizes : [''];
   const colors = product.colors?.length ? product.colors : [''];
@@ -1248,10 +1375,12 @@ function updateCart() {
   );
 
   $('cartCount').textContent = count;
-  const discount = wheelDiscount(total);
-  const belowMinimum = wheelState.active && Date.now() < wheelState.expires * 1000 && total < wheelState.minimum;
+  const eligible = eligibleSubtotal();
+  const discount = wheelDiscount(eligible);
+  const belowMinimum = wheelState.active && Date.now() < wheelState.expires * 1000 && eligible > 0 && eligible < wheelState.minimum;
+  $('flashNotice').hidden = eligible === total;
   $('wheelMinimumNote').hidden = !belowMinimum;
-  $('wheelMinimumNote').textContent = belowMinimum ? 'Az 5 000 Ft-os kuponhoz még ' + money(wheelState.minimum - total) + ' hiányzik a kosárból.' : '';
+  $('wheelMinimumNote').textContent = belowMinimum ? 'Az 5 000 Ft-os kuponhoz még ' + money(wheelState.minimum - eligible) + ' hiányzik a kosárból.' : '';
   $('wheelCartRow').style.display = discount ? 'flex' : 'none';
   $('wheelAmount').textContent = '−' + money(discount);
   $('cartTotal').textContent = money(total - discount) + ' →';
@@ -1422,8 +1551,10 @@ $('toCheckout').onclick = () => {
     (sum,item) => sum + item.qty,0
   );
 
-  const discount = wheelDiscount(total);
+  const eligible = eligibleSubtotal();
+  const discount = wheelDiscount(eligible);
   checkoutSpin = discount ? wheelState.id : null;
+  checkoutPrices = Object.fromEntries(catalog.map(p=>[p.id,p.price]));
   $('checkoutSummary').textContent =
     `${count} db termék · ${money(total - discount)}${discount ? " · Kerékkedvezmény: −" + money(discount) : ""} · GLS szállítás ingyenes`;
 
@@ -1484,6 +1615,7 @@ $('orderForm').onsubmit = async event => {
       items:cart.map(item => ({
 
         productId:item.id,
+        expectedPrice:checkoutPrices[item.id],
         size:item.size,
         color:item.color,
         quantity:item.qty
@@ -1540,6 +1672,12 @@ $('orderForm').onsubmit = async event => {
 
   } catch (error) {
 
+    if (error.message.includes('Változott az ár')) {
+      hide('checkoutModal');
+      await refreshFlash().catch(tickFlash);
+      show('cartModal');
+      alert(error.message);
+    }
     errorBox.textContent = error.message;
 
     errorBox.style.display = 'block';
