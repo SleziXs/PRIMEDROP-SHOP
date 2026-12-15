@@ -336,6 +336,22 @@ form{display:grid;gap:11px;margin-top:14px}
 #flashPanel button,#flashPercent{min-height:44px;margin:6px 0}
 #flashPercent{background:#0b1526;color:white;border:1px solid #446080;border-radius:10px;padding:8px;width:80px;font-size:16px}
 #flashPanel small{color:#8ceabe;display:block;margin-top:4px}
+#inviteMenu{background:#173766;color:#bce8ff;border-color:#4884bf}
+#invitePanel .sheet{max-width:510px;padding:16px}
+#invitePanel button,#invitePanel input,#inviteChoice{min-height:44px;font-size:16px;border:1px solid #335378;border-radius:13px;background:#172b47;color:white;padding:10px;max-width:100%;cursor:pointer}
+#invitePanel button:not(.close),#inviteChoice,#inviteUrl{width:100%;margin:5px 0}
+#invitePanel .invMain{background:linear-gradient(110deg,#97e4ff,#65afff);color:#071930;font-weight:850}
+#invitePanel p,#invPick small{font-size:14px;line-height:1.55;color:#bed0e5}
+.invHero{background:radial-gradient(circle at 100% 0,#235ba7,transparent 65%),#102340;border:1px solid #365d91;border-radius:18px;padding:16px;margin:14px 0}
+.invHero strong{font-size:23px;letter-spacing:-.7px}
+.invHero progress{display:block;width:100%;height:10px;border:0;border-radius:8px;overflow:hidden;margin:12px 0;accent-color:#70ceff}
+.invHero progress::-webkit-progress-bar{background:#30496a}
+.invHero progress::-webkit-progress-value{background:linear-gradient(90deg,#498bff,#88e6ff)}
+.invLine{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #283951;font-size:14px;flex-wrap:wrap}
+.invLine b{margin-left:auto;color:#8bd7ff}.invLine small{color:#a7c7ed}
+#invitePanel summary{padding:14px 0;cursor:pointer;color:#a6d9ff}
+#invitePanel .invLine input{width:43%;min-width:0}
+#inviteStatus{color:#b6e5ff;margin-top:8px}
 </style>
 </head>
 
@@ -347,6 +363,7 @@ form{display:grid;gap:11px;margin-top:14px}
     <button type="button" class="pill" id="myOrders">Rendeléseim</button>
   </header>
   <button type="button" class="pill wheel-entry" id="wheelMenu">✦ Szerencsekerék</button>
+  <button type="button" class="pill wheel-entry" id="inviteMenu">🤝 PRIME INVITE</button>
   <button class="pill wheel-entry" id="flashMenu" hidden>⚡ FLASH admin</button>
 
   <section class="hero">
@@ -419,6 +436,10 @@ form{display:grid;gap:11px;margin-top:14px}
 
 <!-- KOSÁR -->
 
+<div class="modal" id="invitePanel" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+<section class="sheet"><div class="sheet-head"><h2 id="inviteTitle">🤝 PRIME INVITE</h2><button class="close" data-close="invitePanel">Bezárás</button></div>
+<div id="inviteStatus" role="status"></div><div id="inviteBody"></div>
+<button id="inviteRefresh">Frissítés</button></section></div>
 <div class="modal" id="flashPanel" role="dialog" aria-modal="true" aria-labelledby="flashTitle">
 <section class="sheet">
 <div class="sheet-head"><h2 id="flashTitle">⚡ PRIME FLASH</h2><button class="close" data-close="flashPanel">Bezárás</button></div>
@@ -454,6 +475,7 @@ form{display:grid;gap:11px;margin-top:14px}
     </div>
 
     <div id="cartItems"></div>
+<div id="invPick" hidden><label for="inviteChoice">PRIME INVITE kupon</label><select id="inviteChoice"></select><small id="invNote"></small></div>
 
     <div class="totals">
       <div class="totalrow">
@@ -468,7 +490,7 @@ form{display:grid;gap:11px;margin-top:14px}
 
       <small id="flashNotice" hidden>A FLASH-termékekre külön akciós ár érvényes. A kerékkedvezmény és a kuponminimum csak a többi termékre vonatkozik.</small>
       <small id="wheelMinimumNote" hidden></small>
-      <div class="totalrow" id="wheelCartRow" style="display:none"><span>Szerencsekerék</span><b id="wheelAmount"></b></div>
+      <div class="totalrow" id="wheelCartRow" style="display:none"><span id="savingLabel">Szerencsekerék</span><b id="wheelAmount"></b></div>
       <div class="totalrow final">
         <span>Fizetendő</span>
         <b id="grandTotal">0 Ft</b>
@@ -583,6 +605,53 @@ let catalog = [];
 let cart = [];
 let wheelState = {};
 let checkoutSpin = null;
+let invState, checkoutInvite=null, invBusy=false;
+function invRender(d){
+  const next=d.tiers.findIndex((_,i)=>!d.rewards.some(r=>r.stage===i));
+  const [goal,amount]=d.tiers[next]||[1,0];
+  const left=Math.max(1,goal-d.count);
+  const url=d.url||'';
+  $('inviteBody').innerHTML=`<div class="invHero"><strong>Hívd meg a barátodat!</strong>
+  <p>${d.count} jóváhagyott belépő</p>
+  ${!d.enabled?'A meghívás most szünetel.':next<0?'🎉 Mind a négy szintet elérted!':`<progress aria-label="Következő kupon" value="${Math.min(goal,d.count)}" max="${goal}"></progress><p>Még <b>${left} belépő</b> és tiéd a <b>${money(amount)}</b> értékű kupon.</p>`}
+  ${!d.enabled?'':url?`<button class="invMain" id="invShare">Meghívás Telegramon ↗</button><button id="invCopy">Link másolása</button><input id="inviteUrl" aria-label="Saját meghívólink" readonly value="${esc(url)}">`:'<button class="invMain" id="invCreate">Saját meghívó készítése</button>'}</div>
+  ${d.tiers.map(([g,a],i)=>{const r=d.rewards.find(x=>x.stage===i);return `<div class="invLine"><span>${r?'✓ ':''}${g} belépő</span><small>${r?r.spent?'Beváltva':'A kosárban elérhető':next===i?'Következő':''}</small><b>${money(r?.amount||a)}</b></div>`}).join('')}
+  <p>Küldd el a linkedet új barátoknak. A PrimeDrop csatornába kért belépés jóváhagyása után minden új tag egyszer számít. A Frissítés gombbal ellenőrizheted az állást.</p>
+  <details><summary>Hogyan használhatom a kuponokat?</summary><p>Szintenként egy kupon jár, lejárat nélkül. A kosárban rendelésenként egyet választhatsz a keréknyeremény helyett. Csak a teljes árú termékek értékéből vonható le, és legalább 1 Ft fizetendő összegnek maradnia kell. A kupon a rendelés leadásakor fogy el.</p></details>
+  ${d.admin?`<details><summary>Admin · Kampány beállításai</summary><label><input id="invEnabled" type="checkbox" ${d.enabled?'checked':''}> Meghívások engedélyezése</label><p>Belépők száma / kuponérték (Ft). A következő belépéskor az új határok számítanak. A kiadott kuponok megmaradnak. A csatornába érkező kérelmeket a Telegramban hagyhatod jóvá.</p>${d.tiers.map(([g,a],i)=>`<div class="invLine"><input type="number" aria-label="Belépők ${i+1}" id="ig${i}" value="${g}"><input type="number" aria-label="Forint ${i+1}" id="ia${i}" value="${a}"></div>`).join('')}<button id="invSave">Beállítások mentése</button></details>`:''}`;
+  if($('invCreate'))$('invCreate').onclick=()=>invLoad('link');
+  if($('invShare'))$('invShare').onclick=()=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Nézz be a PRIME DROP csatornára! 🔥 Itt találod az új szetteket és a heti akciókat. Kérd a belépést a linkemen!'));
+  if($('invCopy'))$('invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('invCopy').textContent='Link másolva ✓'}catch{$('inviteUrl').select();$('invCopy').textContent='Másold ki a kijelölt linket'}};
+  if($('invSave'))$('invSave').onclick=()=>invLoad('save',{enabled:$('invEnabled').checked,tiers:d.tiers.map((_,i)=>[+$('ig'+i).value,+$('ia'+i).value])});
+}
+async function invLoad(action='status',extra={}){
+  if(!tg?.initData){$('inviteBody').innerHTML='<p>A személyes linkedhez nyisd meg a boltot a Telegramon.</p><a href="https://t.me/RendeloBot" style="color:#9edbff">RendeloBot megnyitása ↗</a>';$('inviteRefresh').hidden=true;return}
+  if(invBusy)return;
+  invBusy=true;
+  $('inviteStatus').textContent=action==='link'?'Saját linked készül…':'Betöltés…';
+  try{
+    const response=await fetch(API_BASE+'/api/invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,action,...extra})});
+    const d=await response.json();
+    if(!response.ok){$('inviteStatus').textContent=d.error||'Próbáld újra.';return}
+    invState=d; invRender(d); updateCart();
+    $('inviteStatus').textContent=action==='save'?'Beállítások mentve ✓':'';
+    $('inviteMenu').textContent='🤝 PRIME INVITE'+(d.rewards.some(r=>!r.spent)?' • Kupon':'');
+  }catch{$('inviteStatus').textContent='Nem sikerült betölteni. Próbáld újra a Frissítéssel.'}
+  finally{invBusy=false}
+}
+$('inviteMenu').onclick=()=>{show('invitePanel');$('invitePanel').scrollTop=0;invLoad()};
+$('inviteRefresh').onclick=()=>invLoad();
+$('inviteChoice').onchange=()=>updateCart();
+function invSelected(eligible,total){
+  const choices=(invState?.rewards||[]).filter(r=>!r.spent);
+  const el=$('inviteChoice'),chosen=choices.find(r=>String(r.id)===el.value&&r.amount<=eligible&&r.amount<total);
+  $('invPick').hidden=!choices.length;
+  el.innerHTML='<option value="">Meghívókupon nélkül</option>'+choices.map(r=>`<option value="${r.id}" ${r.amount>eligible||r.amount>=total?'disabled':''}>${money(r.amount)} kedvezmény</option>`).join('');
+  el.value=chosen?String(chosen.id):'';
+  $('invNote').textContent=chosen?'A keréknyereményed megmarad.':'A kupon a keréknyereményt váltja ki. FLASH-termékre nem érvényes. Legalább 1 Ft fizetendő maradjon.';
+  return chosen;
+}
+
 let wheelBusy = false;
 let wheelAngle = 0;
 let wheelBefore = null;
@@ -1376,8 +1445,10 @@ function updateCart() {
 
   $('cartCount').textContent = count;
   const eligible = eligibleSubtotal();
-  const discount = wheelDiscount(eligible);
-  const belowMinimum = wheelState.active && Date.now() < wheelState.expires * 1000 && eligible > 0 && eligible < wheelState.minimum;
+  const invite = invSelected(eligible,total);
+  const discount = invite?.amount || wheelDiscount(eligible);
+  $('savingLabel').textContent=invite?'PRIME INVITE':'Szerencsekerék';
+  const belowMinimum = !invite && wheelState.active && Date.now() < wheelState.expires * 1000 && eligible > 0 && eligible < wheelState.minimum;
   $('flashNotice').hidden = eligible === total;
   $('wheelMinimumNote').hidden = !belowMinimum;
   $('wheelMinimumNote').textContent = belowMinimum ? 'Az 5 000 Ft-os kuponhoz még ' + money(wheelState.minimum - eligible) + ' hiányzik a kosárból.' : '';
@@ -1552,11 +1623,13 @@ $('toCheckout').onclick = () => {
   );
 
   const eligible = eligibleSubtotal();
-  const discount = wheelDiscount(eligible);
-  checkoutSpin = discount ? wheelState.id : null;
+  const invite = invSelected(eligible,total);
+  const discount = invite?.amount || wheelDiscount(eligible);
+  checkoutInvite=invite||null;
+  checkoutSpin = !invite && discount ? wheelState.id : null;
   checkoutPrices = Object.fromEntries(catalog.map(p=>[p.id,p.price]));
   $('checkoutSummary').textContent =
-    `${count} db termék · ${money(total - discount)}${discount ? " · Kerékkedvezmény: −" + money(discount) : ""} · GLS szállítás ingyenes`;
+    `${count} db termék · ${money(total - discount)}${discount ? (invite?" · PRIME INVITE −":" · Kerékkedvezmény −") + money(discount) : ""} · GLS szállítás ingyenes`;
 
   show('checkoutModal');
 
@@ -1607,7 +1680,7 @@ $('orderForm').onsubmit = async event => {
 
       initData:tg.initData,
 
-      wheelSpin:checkoutSpin,
+      wheelSpin:checkoutSpin, inviteCoupon:checkoutInvite?.id, inviteAmount:checkoutInvite?.amount,
       customer:Object.fromEntries(
         fields.map(key => [key,form.get(key)])
       ),
@@ -1664,6 +1737,7 @@ $('orderForm').onsubmit = async event => {
     $('success').style.display = 'block';
 
     if (checkoutSpin) wheelState.active = false;
+    if(checkoutInvite){checkoutInvite.spent=true;checkoutInvite=null;invLoad()}
     cart = [];
 
     updateCart();
@@ -1705,7 +1779,7 @@ $('finish').onclick = () => {
 };
 
 loadProducts();
-if (tg?.initData) loadWheel();
+if (tg?.initData) {loadWheel();invLoad()}
 
 </script>
 
