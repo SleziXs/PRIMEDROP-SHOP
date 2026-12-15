@@ -353,6 +353,22 @@ form{display:grid;gap:11px;margin-top:14px}
 #invitePanel .invLine input{width:43%;min-width:0}
 #inviteStatus{color:#b6e5ff;margin-top:8px}
 </style>
+<style>
+#inviteMenu .pdCount{display:inline-grid;place-items:center;min-width:20px;height:20px;background:#c82f51;color:white;border-radius:20px;margin-left:4px}
+.pdTicket{--ink:#92ceff;--base:#103d78;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:10px 0;border-radius:17px;border:1px solid var(--ink);background:radial-gradient(ellipse at 0 0,var(--base),transparent 90%),#0c182b;color:white;overflow:hidden;text-align:left}
+.pdTicket.t1{--ink:#69eddf;--base:#065353}.pdTicket.t2{--ink:#d1b3ff;--base:#492783}.pdTicket.t3{--ink:#ffda82;--base:#6d4710}
+.pdTicket>div{padding:14px}.pdTicket b{display:block;font-size:clamp(21px,6vw,29px);line-height:1.35;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.pdTicket small{font-size:11px;letter-spacing:1.3px;font-weight:800;color:var(--ink)}.pdTicket span{display:block;font-size:13px;margin-top:3px}
+.pdTicket aside{border-left:2px dashed #ffffff47;padding:14px 10px;text-align:center;color:var(--ink);font-weight:800;font-size:12px}
+.pdTicket aside strong{display:block;font-size:21px}.pdTicket.used{filter:saturate(.25)}
+#pdWin{width:min(92vw,410px);max-height:88dvh;overflow:auto;background:linear-gradient(155deg,#1b3153,#08111f 60%);color:white;border:1px solid #d5b275;border-radius:24px;padding:22px;text-align:center}
+#pdWin::backdrop{background:#010710d9}#pdWin h2{margin:8px 0;font-size:24px}#pdWin p{font-size:14px;color:#cfdef1;line-height:1.55}
+#pdWin button{position:relative;cursor:pointer;width:100%;margin-top:8px;padding:14px 5px;border-radius:14px;font-weight:800;font-size:15px;background:#182941;color:white;border:1px solid #405470}
+#pdWin #pdMore{background:linear-gradient(120deg,#ffe6a4,#e9b955);color:#171208}
+#pdGold{position:absolute;inset:0;pointer-events:none;overflow:hidden}#pdGold i{position:absolute;top:-16px;background:#ffd676;width:5px;height:11px;animation:pdFall 1.65s ease-in both}
+@keyframes pdFall{to{transform:translate(14px,460px) rotate(620deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#pdGold{display:none}}
+</style>
 </head>
 
 <body>
@@ -436,6 +452,7 @@ form{display:grid;gap:11px;margin-top:14px}
 
 <!-- KOSÁR -->
 
+<dialog id="pdWin" aria-labelledby="pdHeading"><div id="pdGold" aria-hidden="true"></div><h2 id="pdHeading"></h2><div id="pdCards"></div><p id="pdText"></p><button id="pdMore" type="button">Kuponjaim</button><button type="button" id="pdShop">Vásárlás folytatása</button></dialog>
 <div class="modal" id="invitePanel" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
 <section class="sheet"><div class="sheet-head"><h2 id="inviteTitle">🤝 PRIME INVITE</h2><button class="close" data-close="invitePanel">Bezárás</button></div>
 <div id="inviteStatus" role="status"></div><div id="inviteBody"></div>
@@ -606,6 +623,33 @@ let cart = [];
 let wheelState = {};
 let checkoutSpin = null;
 let invState, checkoutInvite=null, invBusy=false;
+function ticket(d,i){
+ const r=d.rewards.find(x=>x.stage===i),[goal,amount]=d.tiers[i];
+ const next=d.tiers.findIndex((_,j)=>!d.rewards.some(x=>x.stage===j));
+ const label=r?(r.spent?'Beváltva':'Beváltható a kosárban'):!d.enabled?'Szünetel':next===i?'Még '+Math.max(1,goal-d.count)+' belépő':'Elérendő szint';
+ return `<div class="pdTicket t${i}${r?.spent?' used':''}"><div><small>PRIME · 0${i+1}</small><b>${money(r?.amount??amount)}</b><span>${label}</span></div><aside><strong>${r?'✓':goal}</strong>${r?'Kupon':'belépő'}</aside></div>`;
+}
+const pdMemory=new Set();
+function announce(d){
+ const available=d.rewards.filter(x=>!x.spent);
+ $('inviteMenu').innerHTML='🤝 PRIME INVITE'+(available.length?'<span class="pdCount" aria-label="'+available.length+' beváltható kupon">'+available.length+'</span>':'');
+ const user=tg?.initDataUnsafe?.user?.id;
+ if(!user||$('pdWin').open||!$('pdWin').showModal||document.querySelector('.modal.show:not(#invitePanel)'))return;
+ const key=r=>'pd:invite:v1:'+user+':'+r.id;
+ const fresh=available.filter(r=>{if(pdMemory.has(key(r)))return false;try{return !localStorage.getItem(key(r))}catch{return true}});
+ if(!fresh.length)return;
+ const done=d.rewards.length===d.tiers.length;
+ const next=d.tiers.findIndex((_,i)=>!d.rewards.some(x=>x.stage===i));
+ $('pdHeading').textContent=done?'👑 Mind a négy szint a tiéd!':'🎉 Gratulálunk, új kuponod van!';
+ $('pdCards').innerHTML=fresh.map(r=>ticket(d,r.stage)).join('');
+ $('pdText').textContent=(done?'Összesen '+money(d.rewards.reduce((a,r)=>a+r.amount,0))+' kedvezményt szereztél. Köszönjük, hogy építed a közösséget!':d.enabled?'Még '+Math.max(1,d.tiers[next][0]-d.count)+' új belépő, és a következő '+money(d.tiers[next][1])+' értékű kupon is a tiéd!':'A kuponodat a kosárban választhatod ki.')+' A kuponok nem járnak le.';
+ $('pdMore').textContent=done||!d.enabled?'Kuponjaim':'Újabb barát meghívása';
+ $('pdGold').innerHTML=Array.from({length:24},(_,i)=>'<i style="left:'+((i*37)%97)+'%;animation-delay:'+(i%7)*0.1+'s"></i>').join('');
+ $('pdWin').showModal();
+ fresh.forEach(r=>{pdMemory.add(key(r));try{localStorage.setItem(key(r),'1')}catch{}});
+}
+$('pdShop').onclick=()=>{$('pdWin').close();hide('invitePanel')};
+$('pdMore').onclick=()=>{$('pdWin').close();show('invitePanel');$('invitePanel').scrollTop=0};
 function invRender(d){
   const next=d.tiers.findIndex((_,i)=>!d.rewards.some(r=>r.stage===i));
   const [goal,amount]=d.tiers[next]||[1,0];
@@ -615,7 +659,7 @@ function invRender(d){
   <p>${d.count} jóváhagyott belépő</p>
   ${!d.enabled?'A meghívás most szünetel.':next<0?'🎉 Mind a négy szintet elérted!':`<progress aria-label="Következő kupon" value="${Math.min(goal,d.count)}" max="${goal}"></progress><p>Még <b>${left} belépő</b> és tiéd a <b>${money(amount)}</b> értékű kupon.</p>`}
   ${!d.enabled?'':url?`<button class="invMain" id="invShare">Meghívás Telegramon ↗</button><button id="invCopy">Link másolása</button><input id="inviteUrl" aria-label="Saját meghívólink" readonly value="${esc(url)}">`:'<button class="invMain" id="invCreate">Saját meghívó készítése</button>'}</div>
-  ${d.tiers.map(([g,a],i)=>{const r=d.rewards.find(x=>x.stage===i);return `<div class="invLine"><span>${r?'✓ ':''}${g} belépő</span><small>${r?r.spent?'Beváltva':'A kosárban elérhető':next===i?'Következő':''}</small><b>${money(r?.amount||a)}</b></div>`}).join('')}
+  ${d.tiers.map((_,i)=>ticket(d,i)).join('')}
   <p>Küldd el a linkedet új barátoknak. A PrimeDrop csatornába kért belépés jóváhagyása után minden új tag egyszer számít. A Frissítés gombbal ellenőrizheted az állást.</p>
   <details><summary>Hogyan használhatom a kuponokat?</summary><p>Szintenként egy kupon jár, lejárat nélkül. A kosárban rendelésenként egyet választhatsz a keréknyeremény helyett. Csak a teljes árú termékek értékéből vonható le, és legalább 1 Ft fizetendő összegnek maradnia kell. A kupon a rendelés leadásakor fogy el.</p></details>
   ${d.admin?`<details><summary>Admin · Kampány beállításai</summary><label><input id="invEnabled" type="checkbox" ${d.enabled?'checked':''}> Meghívások engedélyezése</label><p>Belépők száma / kuponérték (Ft). A következő belépéskor az új határok számítanak. A kiadott kuponok megmaradnak. A csatornába érkező kérelmeket a Telegramban hagyhatod jóvá.</p>${d.tiers.map(([g,a],i)=>`<div class="invLine"><input type="number" aria-label="Belépők ${i+1}" id="ig${i}" value="${g}"><input type="number" aria-label="Forint ${i+1}" id="ia${i}" value="${a}"></div>`).join('')}<button id="invSave">Beállítások mentése</button></details>`:''}`;
@@ -635,7 +679,7 @@ async function invLoad(action='status',extra={}){
     if(!response.ok){$('inviteStatus').textContent=d.error||'Próbáld újra.';return}
     invState=d; invRender(d); updateCart();
     $('inviteStatus').textContent=action==='save'?'Beállítások mentve ✓':'';
-    $('inviteMenu').textContent='🤝 PRIME INVITE'+(d.rewards.some(r=>!r.spent)?' • Kupon':'');
+    announce(d);
   }catch{$('inviteStatus').textContent='Nem sikerült betölteni. Próbáld újra a Frissítéssel.'}
   finally{invBusy=false}
 }
@@ -1779,7 +1823,7 @@ $('finish').onclick = () => {
 };
 
 loadProducts();
-if (tg?.initData) {loadWheel();invLoad()}
+if (tg?.initData) {loadWheel();if(new URLSearchParams(location.search).get('invite')==='1')show('invitePanel');invLoad()}
 
 </script>
 
