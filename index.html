@@ -352,6 +352,17 @@ form{display:grid;gap:11px;margin-top:14px}
 #invitePanel summary{padding:14px 0;cursor:pointer;color:#a6d9ff}
 #invitePanel .invLine input{width:43%;min-width:0}
 #inviteStatus{color:#b6e5ff;margin-top:8px}
+#inviteWelcome{box-sizing:border-box;width:min(92vw,400px);max-height:88dvh;overflow:auto;padding:clamp(18px,5vw,26px);border:1px solid #456c98;border-radius:22px;background:radial-gradient(ellipse at top right,#203f68,transparent 65%),#0e1929;color:#f5faff;text-align:left;color-scheme:dark}
+#inviteWelcome::backdrop{background:#030912cc}
+#inviteWelcome small{color:#a7d7ff;font-weight:750;letter-spacing:.07em}
+#inviteWelcome h2{margin:12px 0 16px;font-size:clamp(22px,6vw,29px);line-height:1.12}
+#inviteWelcome .welcomeTicket{padding:16px;border:1px solid #487eac;border-radius:15px;background:#102640}
+#welcomeAmount{display:block;color:#a6e2ff;font-size:30px}
+#inviteWelcome p{margin:8px 0 12px;color:#d9e7f4;line-height:1.45}
+#welcomeProgress{width:100%;height:9px;accent-color:#86d3ff}
+#welcomeCount{display:block;font-size:13px;margin-top:5px;color:#c3d6e8}
+#inviteWelcome button{width:100%;min-height:46px;margin-top:9px;border:1px solid #43617d;border-radius:12px;background:#172b42;color:#edf6ff;font:inherit;font-weight:700;cursor:pointer}
+#inviteWelcome #welcomeInvite{background:linear-gradient(110deg,#9ce4ff,#70b6ff);color:#082137;border:0}
 </style>
 <style>
 #inviteMenu .pdCount{display:inline-grid;place-items:center;min-width:20px;height:20px;background:#c82f51;color:white;border-radius:20px;margin-left:4px}
@@ -452,6 +463,15 @@ form{display:grid;gap:11px;margin-top:14px}
 
 <!-- KOSÁR -->
 
+<dialog id="inviteWelcome" aria-labelledby="welcomeHeading" aria-describedby="welcomeText">
+  <small>🤝 PRIME INVITE</small>
+  <h2 id="welcomeHeading"></h2>
+  <div class="welcomeTicket"><small>KÖVETKEZŐ KUPONOD</small><strong id="welcomeAmount"></strong>
+    <p id="welcomeText"></p><progress id="welcomeProgress" aria-label="Haladás a következő kuponig"></progress><span id="welcomeCount"></span>
+  </div>
+  <button type="button" id="welcomeInvite"></button>
+  <button type="button" id="welcomeShop">Vásárlás folytatása</button>
+</dialog>
 <dialog id="pdWin" aria-labelledby="pdHeading"><div id="pdGold" aria-hidden="true"></div><h2 id="pdHeading"></h2><div id="pdCards"></div><p id="pdText"></p><button id="pdMore" type="button">Kuponjaim</button><button type="button" id="pdShop">Vásárlás folytatása</button></dialog>
 <div class="modal" id="invitePanel" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
 <section class="sheet"><div class="sheet-head"><h2 id="inviteTitle">🤝 PRIME INVITE</h2><button class="close" data-close="invitePanel">Bezárás</button></div>
@@ -668,6 +688,31 @@ function invRender(d){
   if($('invCopy'))$('invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('invCopy').textContent='Link másolva ✓'}catch{$('inviteUrl').select();$('invCopy').textContent='Másold ki a kijelölt linket'}};
   if($('invSave'))$('invSave').onclick=()=>invLoad('save',{enabled:$('invEnabled').checked,tiers:d.tiers.map((_,i)=>[+$('ig'+i).value,+$('ia'+i).value])});
 }
+function openInviteWelcome(d) {
+  const panel = $('inviteWelcome');
+  const next = d.tiers.findIndex((_, i) => !d.rewards.some(reward => reward.stage === i));
+  if (!d.enabled || next < 0 || !panel.showModal || document.querySelector('dialog[open], .modal.show')) return;
+  const [goal, amount] = d.tiers[next];
+  const remaining = goal - d.count;
+  if (remaining <= 0) return;
+  $('welcomeHeading').textContent = remaining === 1 ? 'Már csak egy barát hiányzik!' : 'Hívd meg a barátaidat!';
+  $('welcomeAmount').textContent = money(amount);
+  $('welcomeText').textContent = 'Még ' + remaining + ' jóváhagyott belépés, és tiéd a kupon.';
+  $('welcomeCount').textContent = d.count + ' / ' + goal + ' meghívás';
+  $('welcomeProgress').max = goal;
+  $('welcomeProgress').value = d.count;
+  const action = $('welcomeInvite');
+  action.textContent = d.url ? '🤝 Meghívás Telegramon' : '🤝 Saját meghívó készítése';
+  action.onclick = () => {
+    panel.close();
+    show('invitePanel');
+    if (d.url) $('invShare').click();
+    else $('invCreate').click();
+  };
+  panel.showModal();
+}
+$('welcomeShop').onclick = () => $('inviteWelcome').close();
+
 async function invLoad(action='status',extra={}){
   if(!tg?.initData){$('inviteBody').innerHTML='<p>A személyes linkedhez nyisd meg a boltot a Telegramon.</p><a href="https://t.me/RendeloBot" style="color:#9edbff">RendeloBot megnyitása ↗</a>';$('inviteRefresh').hidden=true;return}
   if(invBusy)return;
@@ -680,6 +725,7 @@ async function invLoad(action='status',extra={}){
     invState=d; invRender(d); updateCart();
     $('inviteStatus').textContent=action==='save'?'Beállítások mentve ✓':'';
     announce(d);
+    return d;
   }catch{$('inviteStatus').textContent='Nem sikerült betölteni. Próbáld újra a Frissítéssel.'}
   finally{invBusy=false}
 }
@@ -1823,7 +1869,24 @@ $('finish').onclick = () => {
 };
 
 loadProducts();
-if (tg?.initData) {loadWheel();if(new URLSearchParams(location.search).get('invite')==='1')show('invitePanel');invLoad()}
+if (tg?.initData) {
+  loadWheel();
+  const params = new URLSearchParams(location.search);
+  const inviteLink = params.get('invite') === '1';
+  const productLink = tg.initDataUnsafe?.start_param || params.get('tgWebAppStartParam');
+  if (inviteLink) show('invitePanel');
+  const loadWelcome = !inviteLink && !productLink;
+  const interaction = new AbortController();
+  const cancelWelcome = () => interaction.abort();
+  if (loadWelcome) {
+    for (const type of ['pointerdown', 'keydown']) {
+      document.addEventListener(type, cancelWelcome, {capture:true, once:true, signal:interaction.signal});
+    }
+  }
+  invLoad().then(data => {
+    if (loadWelcome && data && !interaction.signal.aborted) openInviteWelcome(data);
+  }).finally(cancelWelcome);
+}
 
 </script>
 
