@@ -363,6 +363,9 @@ form{display:grid;gap:11px;margin-top:14px}
 #welcomeCount{display:block;font-size:13px;margin-top:5px;color:#c3d6e8}
 #inviteWelcome button{width:100%;min-height:46px;margin-top:9px;border:1px solid #43617d;border-radius:12px;background:#172b42;color:#edf6ff;font:inherit;font-weight:700;cursor:pointer}
 #inviteWelcome #welcomeInvite{background:linear-gradient(110deg,#9ce4ff,#70b6ff);color:#082137;border:0}
+#openNav,.navHead button{border:1px solid #354b68;background:#132238;color:#eaf4ff;border-radius:12px;min-height:44px;font:inherit;cursor:pointer}#openNav{display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:700}.bars{display:grid;gap:4px}.bars i{display:block;width:17px;height:2px;background:#a5dcff;border-radius:2px}
+#shopNav{position:fixed;inset:0 auto 0 0;margin:0;width:min(88vw,370px);height:100%;height:100dvh;max-height:none;max-width:none;box-sizing:border-box;padding:0 18px max(24px,env(safe-area-inset-bottom));border:0;border-right:1px solid #334661;background:#0d1726;color:#edf4fc;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark}#shopNav::backdrop{background:#020810c9}#shopNav [hidden]{display:none!important}.navHead{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;background:#0d1726;padding:18px 0 12px;border-bottom:1px solid #263850}.navHead h2{flex:1;margin:0;font-size:21px}.navHead button{width:44px;font-size:25px}#navHome h3{margin:21px 10px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:#9eb4cd}#navHome button{display:flex;width:100%;align-items:center;min-height:46px;gap:8px;text-align:left;background:transparent;color:inherit;border:0;border-bottom:1px solid #26344a;padding:10px;font:inherit;cursor:pointer}#navHome button::after{content:'›';margin-left:auto;color:#84abc9}#navHome #inviteMenu{background:#142e48;color:#b9e6ff;border-radius:10px;font-weight:750}.navBody{padding:10px 3px;color:#c5d5e6;line-height:1.55}.navBody h3,.navLead{color:#eef6ff;font-size:20px;font-weight:700}.navBody details,.order-record details{border-bottom:1px solid #31445e;padding:4px 0}.navBody summary,.order-record summary{padding:12px 0;color:#e3effb;cursor:pointer;font-weight:650}.navCta,.issueLink{display:block;padding:12px 14px;border:0;border-radius:12px;text-align:center;background:#96d6ff;color:#092138;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.issueLink{margin:5px 0;background:#20374d;color:#ceeaff}.navBody fieldset{border:0;padding:0;margin:0}.navBody label{display:block;margin:10px 0}.navBody input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:44px;padding:8px;background:#111f32;border:1px solid #465d78;color:#fff;border-radius:9px;font:inherit}
+#navHome #inviteMenu{flex-wrap:wrap}#navHome #inviteMenu::after{display:none}.navInviteHint{width:100%;font-size:12px;color:#bad7eb;font-weight:450}#shopNav:focus-visible,#shopNav button:focus-visible,#shopNav a:focus-visible{outline:2px solid #9edbff;outline-offset:-2px}
 </style>
 <style>
 #inviteMenu .pdCount{display:inline-grid;place-items:center;min-width:20px;height:20px;background:#c82f51;color:white;border-radius:20px;margin-left:4px}
@@ -385,13 +388,33 @@ form{display:grid;gap:11px;margin-top:14px}
 <body>
 
 <main class="wrap">
-  <header class="top">
+  <header class="top shopTop">
+    <button id="openNav" type="button" aria-haspopup="dialog" aria-controls="shopNav" aria-expanded="false"><span aria-hidden="true" class="bars"><i></i><i></i><i></i></span>Menü</button>
     <div class="brand">PRIME <span>DROP</span></div>
-    <button type="button" class="pill" id="myOrders">Rendeléseim</button>
   </header>
-  <button type="button" class="pill wheel-entry" id="wheelMenu">✦ Szerencsekerék</button>
-  <button type="button" class="pill wheel-entry" id="inviteMenu">🤝 PRIME INVITE</button>
-  <button class="pill wheel-entry" id="flashMenu" hidden>⚡ FLASH admin</button>
+  <dialog id="shopNav" aria-labelledby="navTitle">
+    <div class="navHead"><button id="navBack" type="button" hidden aria-label="Vissza a menühöz">‹</button><h2 id="navTitle">Menü</h2><button id="navClose" type="button" aria-label="Menü bezárása">×</button></div>
+    <nav id="navHome" aria-label="Főmenü">
+      <h3>Vásárlás</h3>
+      <button id="allProducts">Termékek</button><button id="flashProducts" hidden>⚡ PRIME FLASH</button><button id="myOrders">Rendeléseim</button>
+      <h3>Közösség</h3><button id="inviteMenu">🤝 PRIME INVITE</button><button id="wheelMenu">Szerencsekerék</button><button data-view="poll">Szavazz a következő dropra</button>
+      <h3>Segítség</h3><button data-view="about">Rólunk</button><button data-view="faq">Gyakori kérdések</button><button data-view="shipping">Szállítás és fizetés</button><button data-view="support">Kapcsolat és visszaküldés</button>
+      <button id="flashMenu" hidden>FLASH admin</button><button id="pollAdminMenu" data-view="pollAdmin" hidden>Szavazás beállításai</button>
+    </nav>
+    <section class="navBody" id="about" hidden><p class="navLead">Streetwear, ahogy mi szeretjük.</p><p>A PRIME DROP mögött egy kis csapat áll. Olyan kabátokat, pulcsikat és szetteket válogatunk, amelyeket mi is szívesen viselnénk. Fontos nekünk az anyag, a szabás és az is, hogy egy jól összeállított szett elérhető áron kerüljön a gardróbodba.</p><p>Sok esténk ment el azzal, hogy a különböző színeket, képeket és méreteket egy helyen átláthatóvá tegyük. Szeretnénk, hogy lásd, mit választasz, tudd, mikor várható a csomagod, és legyen kihez fordulnod, ha kérdésed van.</p><p>A következő dropba te is beleszólhatsz a csatornánk szavazásain. 🖤</p></section>
+    <section class="navBody" id="faq" hidden><details><summary>Hogyan fizethetek?</summary><p>A rendelést banki előreutalással fizetheted ki. A fizetendő összeg és az egyedi közlemény a bot privát üzenetéből nyitható meg.</p></details>
+<details><summary>Mikor érkezik az utalási gomb?</summary><p>A rendelés után általában másfél percen belül. Az „Utalási adatok megnyitása” gomb a rendeléstől számított egy órán át használható. Ha elakadsz, írj az ügyfélszolgálatnak.</p></details>
+<details><summary>Mennyibe kerül a szállítás, és mikor érkezik meg a csomag?</summary><p>A GLS házhoz szállítás ingyenes. A várható kézbesítés az utalás beérkezésétől számítva 2–3 hét.</p></details>
+<details><summary>Hol tart a rendelésem?</summary><p>A Menü → Rendeléseim alatt látod az aktuális állapotot. A bot privát beszélgetésében a /rendeles parancsot vagy a „Rendelési állapot lekérése” gombot is használhatod. Állapotváltozáskor a bot értesít.</p></details>
+<details><summary>Hogyan használhatom a kedvezményemet?</summary><p>Rendelésenként egy meghívókupon vagy egy keréknyeremény használható. Vegyes kosárban a kedvezmény csak a teljes árú termékekre jár. Az 5 000 Ft-os keréknyereményhez legalább 20 000 Ft értékű teljes árú termék szükséges.</p></details>
+<details><summary>Meddig érvényes a kuponom?</summary><p>A PRIME INVITE kuponok egyszer válthatók be és nem járnak le. A keréknyereményt 48 órán belül használhatod fel. Legközelebb öt nap elteltével pörgethetsz.</p></details>
+<details><summary>Mit tegyek, ha nem jó a méret vagy hibát találtam?</summary><p>A Rendeléseim alatt válaszd ki az érintett rendelést, majd a „Problémát jelzek” lehetőséget. Írd le röviden, mi történt. Látható hibánál vagy eltérő méretcímkénél egy fotó segíthet az egyeztetésben.</p></details>
+<details><summary>Hogyan küldhetem vissza a terméket?</summary><p>Online ruhavásárlásnál fogyasztóként főszabály szerint az átvételtől számított 14 napon belül jelezheted az elállást, indoklás nélkül. Privát üzenetben is megírhatod az elállási szándékodat és a rendelésszámodat. A visszaküldési címet és a csomaghoz szükséges információkat privátban küldjük el. Őrizd meg a feladási bizonylatot.</p></details><details><summary>Mikor kapom vissza a pénzt elálláskor?</summary><p>Elálláskor főszabály szerint a teljes megfizetett összeg visszajár. A visszatérítést az elállás bejelentésétől számított 14 napon belül intézzük. Az összeget az áru visszaérkezéséig vagy a visszaküldés igazolásáig tarthatjuk vissza, attól függően, melyik történik előbb.</p></details></section>
+    <section class="navBody" id="shipping" hidden><h3>Ingyenes GLS házhoz szállítás</h3><p>A csomagod várhatóan az utalás beérkezésétől számított 2–3 héten belül érkezik meg.</p><h3>Banki előreutalás</h3><p>Az utaláshoz szükséges adatokat a rendelőbot privátban küldi. Az átutaláskor másold be a rendeléshez tartozó egyedi közleményt.</p></section>
+    <section class="navBody" id="support" hidden><p>Rendeléssel kapcsolatos kérdésnél írd meg a rendelésszámodat. Visszaküldéshez a címet és a további lépéseket privát üzenetben egyeztetjük.</p><a class="navCta" href="https://t.me/BSleziB" target="_blank" rel="noopener">Privát üzenet írása ↗</a></section>
+    <section class="navBody" id="poll" hidden><p class="navLead" id="pollText" role="status"></p><a id="voteLink" class="navCta" target="_blank" rel="noopener" hidden>Szavazás a Telegramon ↗</a></section>
+    <section class="navBody" id="pollAdmin" hidden><form id="pollForm"><fieldset id="pollFields" disabled><label>Kérdés<input id="pollQuestion" maxlength="180"></label><label>Telegram-üzenetlink<input id="pollUrl" type="url" placeholder="https://t.me/…"></label><label><input id="pollActive" type="checkbox"> Aktív szavazás</label><button class="navCta" type="submit">Mentés</button></fieldset></form><p id="pollFeedback" role="status"></p></section>
+  </dialog>
 
   <section class="hero">
     <div class="eyebrow">YOUR STYLE. YOUR DROP.</div>
@@ -501,7 +524,7 @@ form{display:grid;gap:11px;margin-top:14px}
 <div class="modal" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
   <section class="sheet"><div class="sheet-head"><h2 id="ordersTitle">Rendeléseim</h2>
   <button class="close" id="closeOrders" aria-label="Bezárás">✕</button></div>
-  <div id="orderHistory" aria-live="polite"></div><button class="cat" id="refreshOrders">Frissítés</button></section>
+  <a class="issueLink" href="https://t.me/RendeloBot?start=orders" target="_blank" rel="noopener">Rendelési állapot lekérése a botban ↗</a><div id="orderHistory" aria-live="polite"></div><button class="cat" id="refreshOrders">Frissítés</button></section>
 </div>
 <div class="modal" id="cartModal">
   <section class="sheet">
@@ -656,9 +679,16 @@ function launchProductId() {
 function announce(d){
  const available=d.rewards.filter(x=>!x.spent);
  $('inviteMenu').innerHTML='🤝 PRIME INVITE'+(available.length?'<span class="pdCount" aria-label="'+available.length+' beváltható kupon">'+available.length+'</span>':'');
+ const upcoming = d.tiers.find((tier,stage)=>!d.rewards.some(reward=>reward.stage===stage));
+ if (d.enabled && upcoming && upcoming[0]>d.count) {
+   const hint = document.createElement('small');
+   hint.className = 'navInviteHint';
+   hint.textContent = 'Még '+(upcoming[0]-d.count)+' barát a következő kuponig ('+money(upcoming[1])+').';
+   $('inviteMenu').append(hint);
+ }
  const user=tg?.initDataUnsafe?.user?.id;
  if(launchProductId() && !$('invitePanel').classList.contains('show'))return;
- if(!user||$('pdWin').open||!$('pdWin').showModal||document.querySelector('.modal.show:not(#invitePanel)'))return;
+ if(!user||$('shopNav').open||$('pdWin').open||!$('pdWin').showModal||document.querySelector('.modal.show:not(#invitePanel)'))return;
  const key=r=>'pd:invite:v1:'+user+':'+r.id;
  const fresh=available.filter(r=>{if(pdMemory.has(key(r)))return false;try{return !localStorage.getItem(key(r))}catch{return true}});
  if(!fresh.length)return;
@@ -675,6 +705,7 @@ function announce(d){
 $('pdShop').onclick=()=>{$('pdWin').close();hide('invitePanel')};
 $('pdMore').onclick=()=>{$('pdWin').close();show('invitePanel');$('invitePanel').scrollTop=0};
 function invRender(d){
+  $('pollAdminMenu').hidden = !d.admin;
   const next=d.tiers.findIndex((_,i)=>!d.rewards.some(r=>r.stage===i));
   const [goal,amount]=d.tiers[next]||[1,0];
   const left=Math.max(1,goal-d.count);
@@ -811,6 +842,96 @@ $('wheelRefresh').onclick = () => loadWheel();
 $('wheelAdmin').onclick = () => wheelLog(false);
 $('wheelOlder').onclick = () => wheelLog(true);
 
+const drawer = $('shopNav');
+const navViews = drawer.querySelectorAll('.navBody');
+let pollRevision = 0;
+function navPage(view, title) {
+  ++pollRevision;
+  $('navTitle').textContent = title;
+  $('navHome').hidden = Boolean(view);
+  $('navBack').hidden = !view;
+  navViews.forEach(section => { section.hidden = section.id !== view; });
+  drawer.scrollTop = 0;
+}
+$('openNav').onclick = () => {
+  navPage('', 'Menü');
+  drawer.showModal();
+  $('openNav').setAttribute('aria-expanded','true');
+};
+drawer.onclose = () => { ++pollRevision; $('openNav').setAttribute('aria-expanded','false'); };
+$('navBack').onclick = () => { navPage('', 'Menü'); $('navClose').focus(); };
+$('navClose').onclick = () => drawer.close();
+drawer.addEventListener('click', event => { if (event.target === drawer && event.clientX > drawer.getBoundingClientRect().right) drawer.close(); });
+$('navHome').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const view = button.dataset.view;
+  if (!view) { drawer.close(); return; }
+  navPage(view, button.textContent);
+  $('navBack').focus();
+  if (view === 'poll' || view === 'pollAdmin') loadPoll(view === 'pollAdmin');
+}, true);
+async function pollRequest(admin, changes) {
+  const response = await fetch(API_BASE+'/api/community-poll', admin ? {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({initData:tg?.initData,...changes})
+  } : {cache:'no-store'});
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error || 'Próbáld újra később.');
+  return data;
+}
+async function loadPoll(admin) {
+  const revision = pollRevision;
+  const status = $(admin ? 'pollFeedback' : 'pollText');
+  status.textContent = 'Betöltés…';
+  $('voteLink').hidden = true;
+  $('pollFields').disabled = true;
+  try {
+    const data = await pollRequest(admin);
+    if (revision !== pollRevision) return;
+    if (admin) {
+      $('pollQuestion').value = data.question;
+      $('pollUrl').value = data.url;
+      $('pollActive').checked = data.active;
+      $('pollFields').disabled = false;
+      status.textContent = '';
+    } else {
+      status.textContent = data.active ? data.question : 'Jelenleg nincs aktív szavazás.';
+      if (data.active && new URL(data.url).origin === 'https://t.me') {
+        $('voteLink').href = data.url;
+        $('voteLink').hidden = false;
+      }
+    }
+  } catch(error) { if (revision === pollRevision) status.textContent = 'A szavazás betöltése sikertelen. '+error.message; }
+}
+$('pollForm').onsubmit = async event => {
+  event.preventDefault();
+  const revision = pollRevision;
+  $('pollFields').disabled = true;
+  try {
+    await pollRequest(true,{question:$('pollQuestion').value,url:$('pollUrl').value,active:$('pollActive').checked});
+    if (revision === pollRevision) $('pollFeedback').textContent='Beállítások mentve.';
+  } catch(error) { if (revision === pollRevision) $('pollFeedback').textContent=error.message; }
+  finally { if (revision === pollRevision) $('pollFields').disabled=false; }
+};
+let flashOnly = false;
+function browseProducts(onlyOffers) {
+  flashOnly = onlyOffers;
+  activeCategory = 'Mind';
+  $('categories').querySelectorAll('button').forEach(button => button.classList.toggle('active', !onlyOffers && button.dataset.cat === 'Mind'));
+  renderProducts();
+  $('categories').scrollIntoView({block:'start'});
+}
+$('flashProducts').onclick = () => browseProducts(true);
+$('allProducts').onclick = () => browseProducts(false);
+function issueOptions(id) {
+  const reasons = ['Nem jó rám a méret','Más terméket vagy méretet kaptam','Hibás a termék','Elállást szeretnék jelezni'];
+  return '<details><summary>Problémát jelzek</summary>'+reasons.map(reason => {
+    const draft = 'Szia! A rendelésszámom: #'+id+'. '+reason+'.';
+    return '<a class="issueLink" target="_blank" rel="noopener" href="https://t.me/BSleziB?text='+encodeURIComponent(draft)+'">'+reason+'</a>';
+  }).join('')+'</details>';
+}
+
 let activeCategory = 'Mind';
 
 let currentProduct = null;
@@ -878,6 +999,7 @@ function priceHtml(product) {
 function applyOffers(next) {
   const previous = offers;
   offers = next;
+  $('flashProducts').hidden = !Object.keys(next).some(id=>catalog.some(p=>p.id===id));
   let cartChanged = false;
   for (const product of catalog) {
     const offer = offers[product.id];
@@ -888,6 +1010,7 @@ function applyOffers(next) {
     const field = $('card-' + product.id)?.querySelector('.price');
     if (field) field.innerHTML = priceHtml(product);
   }
+  if (flashOnly && Object.keys(previous).sort().join('|') !== Object.keys(next).sort().join('|')) renderProducts();
   if (currentProduct) $('galleryPrice').innerHTML = priceHtml(currentProduct);
   if (cartChanged) {
     updateCart();
@@ -1006,6 +1129,7 @@ async function loadProducts() {
 
       button.onclick = () => {
 
+        flashOnly = false;
         activeCategory = button.dataset.cat;
 
         renderProducts();
@@ -1049,8 +1173,7 @@ async function loadProducts() {
 function renderProducts() {
 
   const list = catalog.filter(product =>
-    activeCategory === 'Mind' ||
-    product.category === activeCategory
+    (!flashOnly || offers[product.id]) && (activeCategory === 'Mind' || product.category === activeCategory)
   );
 
   $('countLabel').textContent =
@@ -1687,7 +1810,7 @@ async function loadMyOrders() {
       return '<article class="order-record"><h3>#' + esc(order.id) + ' · ' + esc(orderLabels[order.status] || order.status) +
         '</h3><small>' + esc(date.toLocaleString('hu-HU')) + '</small><ul>' +
         order.items.map(i => '<li>' + esc([i.name,i.color,i.size].filter(Boolean).join(' · ')) +
-          ' × ' + esc(i.quantity) + '</li>').join('') + '</ul><b>Végösszeg: ' + money(order.total) + '</b></article>';
+          ' × ' + esc(i.quantity) + '</li>').join('') + '</ul><b>Végösszeg: ' + money(order.total) + '</b>'+issueOptions(order.id)+'</article>';
     }).join('');
   } catch (error) {
     if (historyRequest === requestId) history.textContent = error.message;
