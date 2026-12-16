@@ -650,10 +650,14 @@ function ticket(d,i){
  return `<div class="pdTicket t${i}${r?.spent?' used':''}"><div><small>PRIME · 0${i+1}</small><b>${money(r?.amount??amount)}</b><span>${label}</span></div><aside><strong>${r?'✓':goal}</strong>${r?'Kupon':'belépő'}</aside></div>`;
 }
 const pdMemory=new Set();
+function launchProductId() {
+  return tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('tgWebAppStartParam');
+}
 function announce(d){
  const available=d.rewards.filter(x=>!x.spent);
  $('inviteMenu').innerHTML='🤝 PRIME INVITE'+(available.length?'<span class="pdCount" aria-label="'+available.length+' beváltható kupon">'+available.length+'</span>':'');
  const user=tg?.initDataUnsafe?.user?.id;
+ if(launchProductId() && !$('invitePanel').classList.contains('show'))return;
  if(!user||$('pdWin').open||!$('pdWin').showModal||document.querySelector('.modal.show:not(#invitePanel)'))return;
  const key=r=>'pd:invite:v1:'+user+':'+r.id;
  const fresh=available.filter(r=>{if(pdMemory.has(key(r)))return false;try{return !localStorage.getItem(key(r))}catch{return true}});
@@ -872,12 +876,14 @@ function priceHtml(product) {
   return '<div class="flash-box"><strong>⚡ PRIME FLASH · −' + offer.percent + '%</strong><del>' + money(product.basePrice) + '</del><b>' + money(product.price) + '</b><small>Az akció végéig</small><div class="flash-clock" data-end="' + offer.ends + '">' + clockMarkup(Math.max(0,offer.ends-flashNow())) + '</div></div>';
 }
 function applyOffers(next) {
+  const previous = offers;
   offers = next;
   let cartChanged = false;
   for (const product of catalog) {
     const offer = offers[product.id];
     const price = offer ? salePrice(product.basePrice,offer.percent) : product.basePrice;
-    if (price !== product.price && cart.some(item=>item.id===product.id)) cartChanged = true;
+    const eligibilityChanged = Boolean(offer) !== Boolean(previous[product.id]);
+    if ((price !== product.price || eligibilityChanged) && cart.some(item=>item.id===product.id)) cartChanged = true;
     product.price = price;
     const field = $('card-' + product.id)?.querySelector('.price');
     if (field) field.innerHTML = priceHtml(product);
@@ -905,6 +911,15 @@ async function refreshFlash(options) {
   applyOffers(data.offers);
 }
 function tickFlash() {
+  if (wheelState.active && Date.now() >= wheelState.expires * 1000) {
+    wheelState.active = false;
+    updateCart();
+    if (checkoutSpin && $('checkoutModal').classList.contains('show') && !$('submitOrder').disabled) {
+      hide('checkoutModal');
+      show('cartModal');
+      alert('A keréknyereményed lejárt. Ellenőrizd az új végösszeget.');
+    }
+  }
   const now = flashNow();
   if (Object.values(offers).some(o=>o.ends<=now)) {
     applyOffers(Object.fromEntries(Object.entries(offers).filter(([,o])=>o.ends>now)));
@@ -1005,10 +1020,7 @@ async function loadProducts() {
 
     renderProducts();
 
-    const productId =
-      tg?.initDataUnsafe?.start_param ||
-      new URLSearchParams(window.location.search)
-        .get('tgWebAppStartParam');
+    const productId = launchProductId();
 
     if (productId) {
 
@@ -1079,9 +1091,9 @@ function renderProducts() {
           <p class="purchase-info"><strong>Ingyenes GLS házhoz szállítás</strong><br>Várható kézbesítés az utalás beérkezésétől számítva 2–3 hét.<br>Fizetés előre, banki átutalással.</p>
           <div class="options">
 
-            ${p.sizes?.length ? `
+            ${hasSizes(p) ? `
               <select class="size" aria-label="Méret">
-                ${p.sizes.map(size =>
+                ${(p.sizes || []).map(size =>
                   `<option>${esc(size)}</option>`
                 ).join('')}
               </select>
@@ -1153,6 +1165,10 @@ function renderProducts() {
 
 }
 
+function hasSizes(product) {
+  return Boolean(product.sizes?.length || Object.keys(product.colorSizes || {}).length);
+}
+
 function sizesFor(product, color) {
   return product.colorSizes?.[color] ?? product.sizes ?? [];
 }
@@ -1160,7 +1176,7 @@ function sizesFor(product, color) {
 function syncSizes(product, color, select, button, preferred) {
   if (!select) return;
   const sizes = sizesFor(product, color);
-  const soldOut = !!product.sizes?.length && !sizes.length;
+  const soldOut = hasSizes(product) && !sizes.length;
   select.replaceChildren(...sizes.map(s => new Option(s, s)));
   if (soldOut) select.add(new Option('Elfogyott', ''));
   if (sizes.includes(preferred)) select.value = preferred;
@@ -1222,7 +1238,7 @@ function openGallery(product, card, trigger) {
     `<option value="${esc(color)}">${esc(color)}</option>`
   ).join('');
 
-  $('gallerySize').hidden = !product.sizes?.length;
+  $('gallerySize').hidden = !hasSizes(product);
   $('galleryColor').hidden = !product.colors?.length;
 
   $('gallerySize').value =
@@ -1494,7 +1510,7 @@ function addItem(id, size, color) {
 
   const product = catalog.find(p => p.id === id);
   if (!product || (product.colors?.length && !product.colors.includes(color)) ||
-      (product.sizes?.length && !sizesFor(product, color).includes(size))) return;
+      (hasSizes(product) && !sizesFor(product, color).includes(size))) return;
   const key = [id,size,color].join('|');
 
   const found = cart.find(item => item.key === key);
@@ -1731,6 +1747,14 @@ $('orderForm').onsubmit = async event => {
 
   event.preventDefault();
 
+  if ($('submitOrder').disabled) return;
+  if (checkoutSpin && !wheelDiscount(eligibleSubtotal())) {
+    hide('checkoutModal');
+    show('cartModal');
+    updateCart();
+    alert('A kerékkedvezmény már nem érhető el. Ellenőrizd az új végösszeget.');
+    return;
+  }
   const errorBox = $('formError');
 
   const button = $('submitOrder');
@@ -1827,6 +1851,7 @@ $('orderForm').onsubmit = async event => {
     $('success').style.display = 'block';
 
     if (checkoutSpin) wheelState.active = false;
+    checkoutSpin = null;
     if(checkoutInvite){checkoutInvite.spent=true;checkoutInvite=null;invLoad()}
     cart = [];
 
@@ -1873,7 +1898,7 @@ if (tg?.initData) {
   loadWheel();
   const params = new URLSearchParams(location.search);
   const inviteLink = params.get('invite') === '1';
-  const productLink = tg.initDataUnsafe?.start_param || params.get('tgWebAppStartParam');
+  const productLink = launchProductId();
   if (inviteLink) show('invitePanel');
   const loadWelcome = !inviteLink && !productLink;
   const interaction = new AbortController();
