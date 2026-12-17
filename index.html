@@ -366,6 +366,11 @@ form{display:grid;gap:11px;margin-top:14px}
 #openNav,.navHead button{border:1px solid #354b68;background:#132238;color:#eaf4ff;border-radius:12px;min-height:44px;font:inherit;cursor:pointer}#openNav{display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:700}.bars{display:grid;gap:4px}.bars i{display:block;width:17px;height:2px;background:#a5dcff;border-radius:2px}
 #shopNav{position:fixed;inset:0 auto 0 0;margin:0;width:min(88vw,370px);height:100%;height:100dvh;max-height:none;max-width:none;box-sizing:border-box;padding:0 18px max(24px,env(safe-area-inset-bottom));border:0;border-right:1px solid #334661;background:#0d1726;color:#edf4fc;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark}#shopNav::backdrop{background:#020810c9}#shopNav [hidden]{display:none!important}.navHead{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;background:#0d1726;padding:18px 0 12px;border-bottom:1px solid #263850}.navHead h2{flex:1;margin:0;font-size:21px}.navHead button{width:44px;font-size:25px}#navHome h3{margin:21px 10px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:#9eb4cd}#navHome button{display:flex;width:100%;align-items:center;min-height:46px;gap:8px;text-align:left;background:transparent;color:inherit;border:0;border-bottom:1px solid #26344a;padding:10px;font:inherit;cursor:pointer}#navHome button::after{content:'›';margin-left:auto;color:#84abc9}#navHome #inviteMenu{background:#142e48;color:#b9e6ff;border-radius:10px;font-weight:750}.navBody{padding:10px 3px;color:#c5d5e6;line-height:1.55}.navBody h3,.navLead{color:#eef6ff;font-size:20px;font-weight:700}.navBody details,.order-record details{border-bottom:1px solid #31445e;padding:4px 0}.navBody summary,.order-record summary{padding:12px 0;color:#e3effb;cursor:pointer;font-weight:650}.navCta,.issueLink{display:block;padding:12px 14px;border:0;border-radius:12px;text-align:center;background:#96d6ff;color:#092138;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.issueLink{margin:5px 0;background:#20374d;color:#ceeaff}.navBody fieldset{border:0;padding:0;margin:0}.navBody label{display:block;margin:10px 0}.navBody input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:44px;padding:8px;background:#111f32;border:1px solid #465d78;color:#fff;border-radius:9px;font:inherit}
 #navHome #inviteMenu{flex-wrap:wrap}#navHome #inviteMenu::after{display:none}.navInviteHint{width:100%;font-size:12px;color:#bad7eb;font-weight:450}#shopNav:focus-visible,#shopNav button:focus-visible,#shopNav a:focus-visible{outline:2px solid #9edbff;outline-offset:-2px}
+
+.homeShortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.homeShortcuts button{min-height:48px;padding:8px;border:1px solid #41618a;border-radius:14px;background:#152b45;color:#d9eeff;font-weight:700}
+.homeShortcuts button:focus-visible,.issueLink:focus-visible{outline:2px solid #91dfff;outline-offset:2px}
+button.issueLink{width:100%}button.issueLink:disabled{opacity:.68}
 </style>
 <style>
 #inviteMenu .pdCount{display:inline-grid;place-items:center;min-width:20px;height:20px;background:#c82f51;color:white;border-radius:20px;margin-left:4px}
@@ -408,13 +413,18 @@ form{display:grid;gap:11px;margin-top:14px}
 <details><summary>Hol tart a rendelésem?</summary><p>A Menü → Rendeléseim alatt látod az aktuális állapotot. A bot privát beszélgetésében a /rendeles parancsot vagy a „Rendelési állapot lekérése” gombot is használhatod. Állapotváltozáskor a bot értesít.</p></details>
 <details><summary>Hogyan használhatom a kedvezményemet?</summary><p>Rendelésenként egy meghívókupon vagy egy keréknyeremény használható. Vegyes kosárban a kedvezmény csak a teljes árú termékekre jár. Az 5 000 Ft-os keréknyereményhez legalább 20 000 Ft értékű teljes árú termék szükséges.</p></details>
 <details><summary>Meddig érvényes a kuponom?</summary><p>A PRIME INVITE kuponok egyszer válthatók be és nem járnak le. A keréknyereményt 48 órán belül használhatod fel. Legközelebb öt nap elteltével pörgethetsz.</p></details>
-<details><summary>Mit tegyek, ha nem jó a méret vagy hibát találtam?</summary><p>A Rendeléseim alatt válaszd ki az érintett rendelést, majd a „Problémát jelzek” lehetőséget. Írd le röviden, mi történt. Látható hibánál vagy eltérő méretcímkénél egy fotó segíthet az egyeztetésben.</p></details>
+<details><summary>Mit tegyek, ha nem jó a méret vagy hibát találtam?</summary><p>A Rendeléseim alatt válaszd ki az érintett rendelést, majd a „Problémát jelzek” lehetőséget. Válaszd ki az okot. A rendelőbot privát üzenetben igazolja vissza a bejelentést. Látható hibánál vagy eltérő méretcímkénél egy fotó segíthet az egyeztetésben.</p></details>
 <details><summary>Hogyan küldhetem vissza a terméket?</summary><p>Online ruhavásárlásnál fogyasztóként főszabály szerint az átvételtől számított 14 napon belül jelezheted az elállást, indoklás nélkül. Privát üzenetben is megírhatod az elállási szándékodat és a rendelésszámodat. A visszaküldési címet és a csomaghoz szükséges információkat privátban küldjük el. Őrizd meg a feladási bizonylatot.</p></details><details><summary>Mikor kapom vissza a pénzt elálláskor?</summary><p>Elálláskor főszabály szerint a teljes megfizetett összeg visszajár. A visszatérítést az elállás bejelentésétől számított 14 napon belül intézzük. Az összeget az áru visszaérkezéséig vagy a visszaküldés igazolásáig tarthatjuk vissza, attól függően, melyik történik előbb.</p></details></section>
     <section class="navBody" id="shipping" hidden><h3>Ingyenes GLS házhoz szállítás</h3><p>A csomagod várhatóan az utalás beérkezésétől számított 2–3 héten belül érkezik meg.</p><h3>Banki előreutalás</h3><p>Az utaláshoz szükséges adatokat a rendelőbot privátban küldi. Az átutaláskor másold be a rendeléshez tartozó egyedi közleményt.</p></section>
     <section class="navBody" id="support" hidden><p>Rendeléssel kapcsolatos kérdésnél írd meg a rendelésszámodat. Visszaküldéshez a címet és a további lépéseket privát üzenetben egyeztetjük.</p><a class="navCta" href="https://t.me/BSleziB" target="_blank" rel="noopener">Privát üzenet írása ↗</a></section>
     <section class="navBody" id="poll" hidden><p class="navLead" id="pollText" role="status"></p><a id="voteLink" class="navCta" target="_blank" rel="noopener" hidden>Szavazás a Telegramon ↗</a></section>
     <section class="navBody" id="pollAdmin" hidden><form id="pollForm"><fieldset id="pollFields" disabled><label>Kérdés<input id="pollQuestion" maxlength="180"></label><label>Telegram-üzenetlink<input id="pollUrl" type="url" placeholder="https://t.me/…"></label><label><input id="pollActive" type="checkbox"> Aktív szavazás</label><button class="navCta" type="submit">Mentés</button></fieldset></form><p id="pollFeedback" role="status"></p></section>
   </dialog>
+
+  <nav class="homeShortcuts" aria-label="Közösségi programok">
+    <button type="button" id="homeInvite">🤝 Barátok meghívása</button>
+    <button type="button" id="homeWheel">🎡 Szerencsekerék</button>
+  </nav>
 
   <section class="hero">
     <div class="eyebrow">YOUR STYLE. YOUR DROP.</div>
@@ -764,7 +774,7 @@ async function invLoad(action='status',extra={}){
   }catch{$('inviteStatus').textContent='Nem sikerült betölteni. Próbáld újra a Frissítéssel.'}
   finally{invBusy=false}
 }
-$('inviteMenu').onclick=()=>{show('invitePanel');$('invitePanel').scrollTop=0;invLoad()};
+$('homeInvite').onclick=$('inviteMenu').onclick=()=>{show('invitePanel');$('invitePanel').scrollTop=0;invLoad()};
 $('inviteRefresh').onclick=()=>invLoad();
 $('inviteChoice').onchange=()=>updateCart();
 function invSelected(eligible,total){
@@ -834,8 +844,8 @@ async function wheelLog(older) {
   } catch(error) { $('wheelMessage').textContent = error.message; }
   finally {button.disabled = false;}
 }
-$('wheelMenu').onclick = () => {show('wheelModal'); $('wheelClose').focus(); loadWheel();};
-$('wheelClose').onclick = () => {hide('wheelModal'); $('wheelMenu').focus();};
+$('homeWheel').onclick = $('wheelMenu').onclick = () => {show('wheelModal'); $('wheelClose').focus(); loadWheel();};
+$('wheelClose').onclick = () => {hide('wheelModal'); $('homeWheel').focus();};
 $('wheelModal').onkeydown = event => {if(event.key === 'Escape') $('wheelClose').click();};
 $('wheelSpin').onclick = () => loadWheel('spin');
 $('wheelRefresh').onclick = () => loadWheel();
@@ -924,13 +934,44 @@ function browseProducts(onlyOffers) {
 }
 $('flashProducts').onclick = () => browseProducts(true);
 $('allProducts').onclick = () => browseProducts(false);
+const issueReasons = {
+  size: 'Nem jó rám a méret',
+  different: 'Más terméket vagy méretet kaptam',
+  fault: 'Hibás a termék',
+  return: 'Elállást szeretnék jelezni'
+};
 function issueOptions(id) {
-  const reasons = ['Nem jó rám a méret','Más terméket vagy méretet kaptam','Hibás a termék','Elállást szeretnék jelezni'];
-  return '<details><summary>Problémát jelzek</summary>'+reasons.map(reason => {
-    const draft = 'Szia! A rendelésszámom: #'+id+'. '+reason+'.';
-    return '<a class="issueLink" target="_blank" rel="noopener" href="https://t.me/BSleziB?text='+encodeURIComponent(draft)+'">'+reason+'</a>';
-  }).join('')+'</details>';
+  const buttons = Object.entries(issueReasons).map(([reason, label]) =>
+    '<button type="button" class="issueLink" data-reason="'+reason+'">'+label+'</button>');
+  return '<details data-order="'+esc(id)+'"><summary>Problémát jelzek</summary><p>Az ok kiválasztásával elküldöd a bejelentést.</p>'+
+    buttons.join('')+'<p role="status"></p></details>';
 }
+$('orderHistory').addEventListener('click', async event => {
+  const button = event.target.closest('button[data-reason]');
+  if (!button || button.disabled) return;
+  const panel = button.closest('details');
+  const status = panel.querySelector('[role="status"]');
+  if (!tg?.initData) {status.textContent = 'Nyisd meg a webshopot a rendelőbotból.'; return;}
+  const buttons = [...panel.querySelectorAll('button[data-reason]')];
+  buttons.forEach(item => item.disabled = true);
+  status.textContent = 'Bejelentés küldése…';
+  try {
+    const response = await fetch(API_BASE + '/api/order-issue', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData:tg.initData, orderId:panel.dataset.order, reason:button.dataset.reason})
+    });
+    const data = await response.json();
+    if (!response.ok || data.error) throw Error(data.error || 'A bejelentés küldése sikertelen.');
+    button.dataset.recorded = 'yes';
+    status.textContent = data.delivery === 'sent' ? 'Rögzítettük. A visszaigazolást a Rendelőbot privát beszélgetésében találod.' :
+      ['pending','sending'].includes(data.delivery) ? 'Rögzítettük. A privát visszaigazolás küldésre vár.' :
+      'Rögzítettük. A privát üzenet kézbesítését nem tudtuk megerősíteni.';
+  } catch (error) {
+    status.textContent = 'Nem sikerült megerősíteni a beküldést. '+(error instanceof TypeError ? 'Ellenőrizd a kapcsolatot és próbáld újra.' : error.message);
+  } finally {
+    buttons.forEach(item => item.disabled = item.dataset.recorded === 'yes');
+  }
+});
 
 let activeCategory = 'Mind';
 
